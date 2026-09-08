@@ -52,6 +52,24 @@
           <span class="nav-badge" id="badge-total-properties">0</span>
         </button>
 
+        <button class="nav-item" data-tab="buildings" id="nav-buildings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
+            <path d="M9 22v-4h6v4"/>
+            <path d="M8 6h.01"/>
+            <path d="M16 6h.01"/>
+            <path d="M12 6h.01"/>
+            <path d="M12 10h.01"/>
+            <path d="M12 14h.01"/>
+            <path d="M16 10h.01"/>
+            <path d="M16 14h.01"/>
+            <path d="M8 10h.01"/>
+            <path d="M8 14h.01"/>
+          </svg>
+          <span>Prédios & Andares</span>
+          <span class="nav-badge" id="badge-total-buildings">0</span>
+        </button>
+
         <button class="nav-item" data-tab="payments" id="nav-payments">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/>
@@ -260,6 +278,14 @@
             </div>
 
             <div class="filter-group">
+              <label class="filter-label">Modo:</label>
+              <div class="segmented-control" id="propertyViewModeToggle">
+                <button class="seg-btn active" id="btnViewModeFlat" onclick="setPropertiesViewMode('flat')">Grade Geral</button>
+                <button class="seg-btn" id="btnViewModeGrouped" onclick="setPropertiesViewMode('grouped')">Agrupado por Prédio</button>
+              </div>
+            </div>
+
+            <div class="filter-group">
               <label class="filter-label">Filtrar por:</label>
               <div class="segmented-control" id="propertyStatusFilter">
                 <button class="seg-btn active" data-filter="all">Todos (<span id="count-prop-all">0</span>)</button>
@@ -318,6 +344,168 @@
             </div>
           </div>
         </section>
+
+        <!-- ==================== TAB 4: BUILDINGS & CONDOS ==================== -->
+        <section class="tab-pane" id="pane-buildings">
+          <!-- Toolbar / Actions -->
+          <div class="section-toolbar buildings-toolbar">
+            <div class="building-selector-wrapper">
+              <label for="buildingSelect" class="toolbar-label">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
+                <span>Prédio / Agrupamento:</span>
+              </label>
+              <select id="buildingSelect" class="building-select" onchange="handleBuildingSelectChange(this.value)">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <div class="building-toolbar-actions">
+              <button class="btn btn-secondary btn-sm" id="btnQuickUnitsModal" onclick="openQuickUnitsModal()" title="Criar andares e quartos em lote">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                <span>Gerar Quartos em Lote</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btnEditCurrentBuilding" onclick="editCurrentBuilding()" title="Editar dados do prédio">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                <span>Editar Prédio</span>
+              </button>
+              <button class="btn btn-primary btn-sm" id="btnOpenNewBuildingModal" onclick="openBuildingModal()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                <span>Novo Prédio</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Building Overview Header Card -->
+          <div class="building-overview-card" id="buildingOverviewCard">
+            <div class="bld-card-header">
+              <div class="bld-meta">
+                <div class="bld-icon-badge">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+                </div>
+                <div>
+                  <div class="bld-title-row">
+                    <h2 class="bld-name" id="bldHeaderName">Nome do Prédio</h2>
+                    <span class="badge badge-info" id="bldHeaderFloorsCount">0 Andares</span>
+                  </div>
+                  <p class="bld-address" id="bldHeaderAddress">Endereço</p>
+                  <p class="bld-desc" id="bldHeaderDesc">Descrição</p>
+                </div>
+              </div>
+
+              <!-- Building KPIs -->
+              <div class="bld-kpis">
+                <div class="bld-kpi-item">
+                  <span class="bld-kpi-label">Unidades Totais</span>
+                  <strong class="bld-kpi-val" id="bldKpiUnits">0</strong>
+                </div>
+                <div class="bld-kpi-item">
+                  <span class="bld-kpi-label">Taxa de Ocupação</span>
+                  <strong class="bld-kpi-val text-green" id="bldKpiOccupancy">0%</strong>
+                </div>
+                <div class="bld-kpi-item">
+                  <span class="bld-kpi-label">Receita Mensal</span>
+                  <strong class="bld-kpi-val" id="bldKpiRevenue">R$ 0,00</strong>
+                </div>
+                <div class="bld-kpi-item highlight-warn">
+                  <span class="bld-kpi-label">Manutenções do Prédio</span>
+                  <strong class="bld-kpi-val text-amber" id="bldKpiMaintenance">R$ 0,00</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub Tabs inside Building -->
+            <div class="details-tabs-bar" style="margin-top: 16px;">
+              <button class="tab-pill active" id="bldTabFloorsBtn" onclick="switchBuildingSubTab('floors')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                <span>Andares & Quartos (<span id="bldCountUnitsBadge">0</span>)</span>
+              </button>
+              <button class="tab-pill" id="bldTabMaintBtn" onclick="switchBuildingSubTab('maint')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>Manutenções do Próprio Prédio (<span id="bldCountMaintBadge">0</span>)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 1: ANDARES & QUARTOS -->
+          <div id="bldSubViewFloors" class="bld-subview">
+            <div class="floors-container" id="buildingFloorsContainer">
+              <!-- Dynamically generated floor groups:
+                   1º Andar: Quarto 1, 2, 3, 4
+                   2º Andar: Quarto 1, 2, 3, 4
+              -->
+            </div>
+          </div>
+
+          <!-- SUB-VIEW 2: MANUTENÇÕES DO PRÓPRIO PRÉDIO -->
+          <div id="bldSubViewMaint" class="bld-subview" style="display: none;">
+            <div class="card" style="padding: 24px;">
+              <div class="maint-summary-card">
+                <div>
+                  <span class="maint-summary-label">Total Acumulado em Manutenções Gerais do Edifício</span>
+                  <div class="maint-summary-val" id="bldMaintTotalCost">R$ 0,00</div>
+                  <span class="maint-summary-sub">Caixa d'água, portões, pintura de fachada, telhados, interfonia e áreas comuns</span>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="toggleNewBuildingMaintForm()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  <span>+ Registrar Manutenção do Prédio</span>
+                </button>
+              </div>
+
+              <!-- Formulário de Nova Manutenção Predial -->
+              <div class="new-maint-panel" id="newBuildingMaintPanel" style="display: none;">
+                <h5 class="panel-heading">Registrar Nova Manutenção no Edifício</h5>
+                <form id="newBuildingMaintForm" onsubmit="handleNewBuildingMaintenance(event)">
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label for="bldMaintDate">Data da Manutenção *</label>
+                      <input type="date" id="bldMaintDate" required>
+                    </div>
+                    <div class="form-group flex-2">
+                      <label for="bldMaintDesc">Descrição do Reparo / Serviço Predial *</label>
+                      <input type="text" id="bldMaintDesc" placeholder="Ex: Limpeza e cloração semestral das caixas d'água" required>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-1">
+                      <label for="bldMaintCost">Custo do Serviço (R$) *</label>
+                      <input type="number" id="bldMaintCost" step="10" min="0" placeholder="450" required>
+                    </div>
+                    <div class="form-group flex-1">
+                      <label for="bldMaintResponsible">Responsável pelo Custo</label>
+                      <select id="bldMaintResponsible">
+                        <option value="Proprietário">Proprietário (Locador)</option>
+                        <option value="Fundo de Reserva">Fundo de Reserva do Prédio</option>
+                        <option value="Rateio Moradores">Rateio entre os Quartos</option>
+                      </select>
+                    </div>
+                    <div class="form-group flex-1">
+                      <label for="bldMaintStatus">Status</label>
+                      <select id="bldMaintStatus">
+                        <option value="Concluído">Concluído</option>
+                        <option value="Em andamento">Em andamento</option>
+                        <option value="Agendado">Agendado</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group flex-2">
+                      <label for="bldMaintDoc">Comprovante / Nota Fiscal / Orçamento (Opcional)</label>
+                      <input type="text" id="bldMaintDoc" placeholder="Ex: C:\recibos\recibo_caixa_dagua.pdf">
+                    </div>
+                    <div class="form-group flex-1" style="justify-content: flex-end;">
+                      <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção Predial</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Lista de Manutenções do Prédio -->
+              <div class="maint-list-container" id="buildingMaintListContainer">
+                <!-- Injetado dinamicamente -->
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -355,6 +543,24 @@
               <option value="Sala Comercial">Sala Comercial</option>
               <option value="Galpão">Galpão</option>
             </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="propBuildingId">Prédio / Agrupamento (Opcional)</label>
+            <select id="propBuildingId" onchange="handlePropBuildingSelect(this.value)">
+              <option value="">Nenhum (Imóvel Avulso)</option>
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="propFloor">Andar / Pavimento</label>
+            <input type="text" id="propFloor" placeholder="Ex: 1º Andar, 2º Andar, Térreo">
+          </div>
+          <div class="form-group flex-1">
+            <label for="propUnitNumber">Nº / Identificador</label>
+            <input type="text" id="propUnitNumber" placeholder="Ex: Quarto 1, Apto 101">
           </div>
         </div>
 
@@ -795,6 +1001,124 @@
           <span>Imprimir Recibo</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT BUILDING ==================== -->
+  <div class="modal-overlay" id="buildingModal" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="buildingModalTitle">Cadastrar Prédio / Condomínio</h3>
+          <p class="modal-subtitle">Defina o nome, endereço e dados do edifício</p>
+        </div>
+        <button class="modal-close" onclick="closeBuildingModal()">&times;</button>
+      </div>
+      <form id="buildingForm" class="modal-form" onsubmit="handleBuildingSubmit(event)">
+        <input type="hidden" id="buildingId">
+        
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="bldFormName">Nome do Prédio / Empreendimento *</label>
+            <input type="text" id="bldFormName" placeholder="Ex: Edifício Solar das Flores" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="bldFormFloors">Qtd. de Andares</label>
+            <input type="number" id="bldFormFloors" min="1" max="50" value="2">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="bldFormAddress">Endereço Completo</label>
+            <input type="text" id="bldFormAddress" placeholder="Ex: Rua das Palmeiras, 350 - Centro">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="bldFormDesc">Descrição / Observações Gerais</label>
+            <textarea id="bldFormDesc" rows="3" placeholder="Ex: Prédio residencial com quartos para locação individual. Água inclusa no condomínio."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0;">
+          <button type="button" class="btn btn-secondary" id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" style="display: none; color: #f87171; margin-right: auto;">
+            Excluir Prédio
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="closeBuildingModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Prédio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK UNITS GENERATOR ==================== -->
+  <div class="modal-overlay" id="quickUnitsModal" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Gerador Rápido de Quartos em Lote</h3>
+          <p class="modal-subtitle">Crie múltiplos quartos distribuídos por andares com 1 clique</p>
+        </div>
+        <button class="modal-close" onclick="closeQuickUnitsModal()">&times;</button>
+      </div>
+      <form id="quickUnitsForm" class="modal-form" onsubmit="handleQuickUnitsGenerate(event)">
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="quBuildingSelect">Prédio Destino *</label>
+            <select id="quBuildingSelect" required>
+              <!-- Dinâmico -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="quNumFloors">Quantidade de Andares *</label>
+            <input type="number" id="quNumFloors" min="1" max="20" value="2" required oninput="updateQuickUnitsPreview()">
+          </div>
+          <div class="form-group flex-1">
+            <label for="quUnitsPerFloor">Quartos por Andar *</label>
+            <input type="number" id="quUnitsPerFloor" min="1" max="20" value="4" required oninput="updateQuickUnitsPreview()">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="quUnitType">Tipo de Imóvel</label>
+            <select id="quUnitType">
+              <option value="Kitnet / Studio">Quarto / Kitnet</option>
+              <option value="Apartamento">Apartamento</option>
+              <option value="Casa">Casa</option>
+              <option value="Sala Comercial">Sala Comercial</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="quRentValue">Aluguel Base (R$) *</label>
+            <input type="number" id="quRentValue" step="50" min="0" value="750" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="quDueDay">Dia Vencimento *</label>
+            <input type="number" id="quDueDay" min="1" max="31" value="10" required>
+          </div>
+        </div>
+
+        <div class="alert-box" style="margin-top: 12px; margin-bottom: 0;">
+          <div class="alert-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div class="alert-details">
+            <h4 class="alert-heading">Estrutura que será criada:</h4>
+            <p class="alert-message" id="quickUnitsPreviewText">Serão criadas 8 unidades: 1º Andar (Quarto 1 a 4) e 2º Andar (Quarto 1 a 4).</p>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0;">
+          <button type="button" class="btn btn-secondary" onclick="closeQuickUnitsModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Gerar Quartos Agora</button>
+        </div>
+      </form>
     </div>
   </div>
 

@@ -6,11 +6,292 @@
 // Storage keys
 const STORAGE_KEY_PROPERTIES = 'rentflow_properties_v2';
 const STORAGE_KEY_PAYMENTS = 'rentflow_payments_v2';
+const STORAGE_KEY_BUILDINGS = 'rentflow_buildings_v2';
+
+// Initial Demo Seed Data - Buildings & Condos
+const DEFAULT_BUILDINGS = [
+  {
+    id: 'bld-1',
+    name: 'Edifício Residencial Central',
+    address: 'Rua das Flores, 100 - Centro, São Paulo - SP',
+    totalFloors: 2,
+    description: 'Prédio residencial de 2 andares contendo quartos individuais mobiliados para locação.',
+    maintenances: [
+      {
+        id: 'bmaint-1',
+        date: '2026-08-10',
+        description: 'Limpeza e cloração semestral das caixas d\'água superiores e cisterna',
+        cost: 550,
+        responsible: 'Proprietário',
+        status: 'Concluído',
+        doc: 'C:\\alugueis\\docs\\recibo_caixa_dagua.pdf'
+      },
+      {
+        id: 'bmaint-2',
+        date: '2026-08-25',
+        description: 'Revisão do motor do portão e substituição de molas das portas sociais',
+        cost: 320,
+        responsible: 'Proprietário',
+        status: 'Concluído',
+        doc: ''
+      }
+    ]
+  }
+];
 
 // Initial Demo Seed Data with Rich Brazilian Information
 const DEFAULT_PROPERTIES = [
+  // 1º ANDAR: QUARTOS 1, 2, 3, 4 (Edifício Residencial Central)
+  {
+    id: 'prop-bld-1-1',
+    buildingId: 'bld-1',
+    floor: '1º Andar',
+    unitNumber: 'Quarto 1',
+    title: 'Quarto 1 - 1º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 1º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-1',
+    rentValue: 750,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'alugado',
+    dueDay: 10,
+    tenantName: 'Lucas Ferreira',
+    tenantRg: '31.456.789-2 SSP/SP',
+    tenantCpf: '312.456.789-01',
+    tenantPhone: '11981112233',
+    moveInDate: '2026-02-10',
+    moveOutDate: '2027-02-10',
+    contractNumber: 'CTR-Q1-2026',
+    contractDoc: 'C:\\alugueis\\docs\\contrato_quarto1.pdf',
+    incomeProof: 'Holerite CLT (R$ 2.800)',
+    incomeProofDoc: '',
+    guarantorName: 'Depósito Caução (2 meses)',
+    guarantorCpf: 'R$ 1.500,00',
+    guarantorPhone: '—',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-2',
+    buildingId: 'bld-1',
+    floor: '1º Andar',
+    unitNumber: 'Quarto 2',
+    title: 'Quarto 2 - 1º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 1º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-2',
+    rentValue: 750,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'alugado',
+    dueDay: 10,
+    tenantName: 'Mariana Costa',
+    tenantRg: '42.567.890-3 SSP/SP',
+    tenantCpf: '423.567.890-12',
+    tenantPhone: '11982223344',
+    moveInDate: '2026-03-01',
+    moveOutDate: '2027-03-01',
+    contractNumber: 'CTR-Q2-2026',
+    contractDoc: '',
+    incomeProof: 'Estágio + Garantia dos Pais',
+    incomeProofDoc: '',
+    guarantorName: 'Antônio Costa',
+    guarantorCpf: '234.567.890-00',
+    guarantorPhone: '11977778899',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-3',
+    buildingId: 'bld-1',
+    floor: '1º Andar',
+    unitNumber: 'Quarto 3',
+    title: 'Quarto 3 - 1º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 1º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-3',
+    rentValue: 750,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'disponivel',
+    dueDay: 10,
+    tenantName: '',
+    tenantRg: '',
+    tenantCpf: '',
+    tenantPhone: '',
+    moveInDate: '',
+    moveOutDate: '',
+    contractNumber: '',
+    contractDoc: '',
+    incomeProof: '',
+    incomeProofDoc: '',
+    guarantorName: '',
+    guarantorCpf: '',
+    guarantorPhone: '',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-4',
+    buildingId: 'bld-1',
+    floor: '1º Andar',
+    unitNumber: 'Quarto 4',
+    title: 'Quarto 4 - 1º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 1º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-4',
+    rentValue: 750,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'manutencao',
+    dueDay: 10,
+    tenantName: '',
+    tenantRg: '',
+    tenantCpf: '',
+    tenantPhone: '',
+    moveInDate: '',
+    moveOutDate: '',
+    contractNumber: '',
+    contractDoc: '',
+    incomeProof: '',
+    incomeProofDoc: '',
+    guarantorName: '',
+    guarantorCpf: '',
+    guarantorPhone: '',
+    maintenances: [
+      {
+        id: 'maint-q4',
+        date: '2026-08-30',
+        description: 'Pintura interna e reparo no chuveiro elétrico',
+        cost: 160,
+        responsible: 'Proprietário',
+        status: 'Concluído',
+        doc: ''
+      }
+    ]
+  },
+  // 2º ANDAR: QUARTOS 1, 2, 3, 4 (Edifício Residencial Central)
+  {
+    id: 'prop-bld-1-5',
+    buildingId: 'bld-1',
+    floor: '2º Andar',
+    unitNumber: 'Quarto 1',
+    title: 'Quarto 1 - 2º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 2º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-5',
+    rentValue: 800,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'alugado',
+    dueDay: 10,
+    tenantName: 'Rafael Gomes',
+    tenantRg: '53.678.901-4 SSP/SP',
+    tenantCpf: '534.678.901-23',
+    tenantPhone: '11983334455',
+    moveInDate: '2026-01-15',
+    moveOutDate: '2027-01-15',
+    contractNumber: 'CTR-Q5-2026',
+    contractDoc: '',
+    incomeProof: 'Extrato MEI',
+    incomeProofDoc: '',
+    guarantorName: 'Caução (2 meses)',
+    guarantorCpf: 'R$ 1.600,00',
+    guarantorPhone: '—',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-6',
+    buildingId: 'bld-1',
+    floor: '2º Andar',
+    unitNumber: 'Quarto 2',
+    title: 'Quarto 2 - 2º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 2º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-6',
+    rentValue: 800,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'disponivel',
+    dueDay: 10,
+    tenantName: '',
+    tenantRg: '',
+    tenantCpf: '',
+    tenantPhone: '',
+    moveInDate: '',
+    moveOutDate: '',
+    contractNumber: '',
+    contractDoc: '',
+    incomeProof: '',
+    incomeProofDoc: '',
+    guarantorName: '',
+    guarantorCpf: '',
+    guarantorPhone: '',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-7',
+    buildingId: 'bld-1',
+    floor: '2º Andar',
+    unitNumber: 'Quarto 3',
+    title: 'Quarto 3 - 2º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 2º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-7',
+    rentValue: 800,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'alugado',
+    dueDay: 10,
+    tenantName: 'Camila Rocha',
+    tenantRg: '64.789.012-5 SSP/SP',
+    tenantCpf: '645.789.012-34',
+    tenantPhone: '11984445566',
+    moveInDate: '2026-04-01',
+    moveOutDate: '2027-04-01',
+    contractNumber: 'CTR-Q7-2026',
+    contractDoc: '',
+    incomeProof: 'Holerite CLT',
+    incomeProofDoc: '',
+    guarantorName: 'Rogério Rocha',
+    guarantorCpf: '555.444.333-22',
+    guarantorPhone: '11966667788',
+    maintenances: []
+  },
+  {
+    id: 'prop-bld-1-8',
+    buildingId: 'bld-1',
+    floor: '2º Andar',
+    unitNumber: 'Quarto 4',
+    title: 'Quarto 4 - 2º Andar',
+    type: 'Kitnet / Studio',
+    address: 'Rua das Flores, 100 - 2º Andar - Centro, São Paulo - SP',
+    ucNumber: '91028301-8',
+    rentValue: 800,
+    condoValue: 100,
+    iptuValue: 35,
+    status: 'disponivel',
+    dueDay: 10,
+    tenantName: '',
+    tenantRg: '',
+    tenantCpf: '',
+    tenantPhone: '',
+    moveInDate: '',
+    moveOutDate: '',
+    contractNumber: '',
+    contractDoc: '',
+    incomeProof: '',
+    incomeProofDoc: '',
+    guarantorName: '',
+    guarantorCpf: '',
+    guarantorPhone: '',
+    maintenances: []
+  },
+
+  // Imóveis Individuais / Avulsos
   {
     id: 'prop-1',
+    buildingId: null,
+    floor: null,
+    unitNumber: 'Apto 402',
     title: 'Apartamento 402 - Ed. Jardins',
     type: 'Apartamento',
     address: 'Rua Oscar Freire, 1420 - Jardins, São Paulo - SP',
@@ -47,6 +328,9 @@ const DEFAULT_PROPERTIES = [
   },
   {
     id: 'prop-2',
+    buildingId: null,
+    floor: null,
+    unitNumber: 'Casa 12',
     title: 'Casa 12 - Condomínio Solar',
     type: 'Casa',
     address: 'Av. Brasil, 450 - Jardim América, São Paulo - SP',
@@ -92,6 +376,9 @@ const DEFAULT_PROPERTIES = [
   },
   {
     id: 'prop-3',
+    buildingId: null,
+    floor: null,
+    unitNumber: 'Sala 801',
     title: 'Sala Comercial 801 - Financial Tower',
     type: 'Sala Comercial',
     address: 'Av. Paulista, 1000 - Bela Vista, São Paulo - SP',
@@ -118,6 +405,9 @@ const DEFAULT_PROPERTIES = [
   },
   {
     id: 'prop-4',
+    buildingId: null,
+    floor: null,
+    unitNumber: 'Studio 312',
     title: 'Studio 312 - Moema Live',
     type: 'Kitnet / Studio',
     address: 'Alameda dos Maracatins, 880 - Moema, São Paulo - SP',
@@ -154,6 +444,9 @@ const DEFAULT_PROPERTIES = [
   },
   {
     id: 'prop-5',
+    buildingId: null,
+    floor: null,
+    unitNumber: 'Apto 105',
     title: 'Apartamento 105 - Vila Mariana',
     type: 'Apartamento',
     address: 'Rua Domingos de Morais, 2100 - Vila Mariana, São Paulo - SP',
@@ -194,8 +487,12 @@ const DEFAULT_PROPERTIES = [
 const state = {
   currentDate: new Date(2026, 8, 7), // 2026-09-07
   properties: [],
+  buildings: [],
   payments: {},
   activeTab: 'dashboard',
+  activeBuildingId: null,
+  activeBuildingSubTab: 'floors',
+  propertiesViewMode: 'flat',
   propertyFilter: 'all',
   propertySearch: '',
   paymentFilter: 'all',
@@ -246,6 +543,15 @@ function numberToWordsPtBr(num) {
 
 function loadState() {
   try {
+    const savedBuildings = localStorage.getItem(STORAGE_KEY_BUILDINGS);
+    if (savedBuildings) {
+      state.buildings = JSON.parse(savedBuildings);
+    } else {
+      state.buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+      saveBuildings();
+    }
+    state.activeBuildingId = state.buildings.length > 0 ? state.buildings[0].id : null;
+
     const savedProps = localStorage.getItem(STORAGE_KEY_PROPERTIES);
     if (savedProps) {
       state.properties = JSON.parse(savedProps);
@@ -263,12 +569,18 @@ function loadState() {
     }
   } catch (err) {
     console.warn('Erro ao carregar dados do localStorage, usando defaults', err);
+    state.buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
+    state.activeBuildingId = state.buildings.length > 0 ? state.buildings[0].id : null;
     state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
     state.payments = {};
     initDemoPayments();
   }
 
   ensureCurrentMonthPayments();
+}
+
+function saveBuildings() {
+  localStorage.setItem(STORAGE_KEY_BUILDINGS, JSON.stringify(state.buildings));
 }
 
 function saveProperties() {
@@ -467,6 +779,7 @@ function switchTab(tabName) {
 
   if (tabName === 'dashboard') renderDashboard();
   if (tabName === 'properties') renderProperties();
+  if (tabName === 'buildings') renderBuildings();
   if (tabName === 'payments') renderPayments();
 }
 
@@ -486,7 +799,8 @@ function changeMonth(delta) {
 }
 
 function resetToDemoData() {
-  if (confirm('Deseja restaurar os imóveis, cadastros e manutenções de exemplo? Seus dados serão redefinidos.')) {
+  if (confirm('Deseja restaurar os prédios, andares, imóveis e manutenções de exemplo? Seus dados serão redefinidos.')) {
+    localStorage.removeItem(STORAGE_KEY_BUILDINGS);
     localStorage.removeItem(STORAGE_KEY_PROPERTIES);
     localStorage.removeItem(STORAGE_KEY_PAYMENTS);
     loadState();
@@ -504,8 +818,13 @@ function renderApp() {
   document.getElementById('chartPeriodBadge').textContent = MONTH_NAMES[state.currentDate.getMonth()];
   document.getElementById('badge-total-properties').textContent = state.properties.length;
 
+  const bldBadge = document.getElementById('badge-total-buildings');
+  if (bldBadge) bldBadge.textContent = state.buildings.length;
+
+  populateBuildingSelects();
   renderDashboard();
   renderProperties();
+  renderBuildings();
   renderPayments();
 }
 
@@ -686,6 +1005,109 @@ function renderDashboardQuickList(currentPayments) {
    Tab 2: Properties Grid
    ========================================================== */
 
+function setPropertiesViewMode(mode) {
+  state.propertiesViewMode = mode;
+  const btnFlat = document.getElementById('btnViewModeFlat');
+  const btnGrouped = document.getElementById('btnViewModeGrouped');
+  if (btnFlat) btnFlat.classList.toggle('active', mode === 'flat');
+  if (btnGrouped) btnGrouped.classList.toggle('active', mode === 'grouped');
+  renderProperties();
+}
+
+function renderPropertyCardHtml(prop) {
+  const totalVal = (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
+  const maintCount = (prop.maintenances || []).length;
+
+  let statusBadge = '';
+  if (prop.status === 'alugado') {
+    statusBadge = '<span class="badge badge-success">Alugado</span>';
+  } else if (prop.status === 'disponivel') {
+    statusBadge = '<span class="badge badge-info">Disponível</span>';
+  } else {
+    statusBadge = '<span class="badge badge-warning">Em Manutenção</span>';
+  }
+
+  const bld = prop.buildingId ? state.buildings.find(b => b.id === prop.buildingId) : null;
+  const bldTag = bld ? `<span class="badge badge-secondary" style="font-size: 0.7rem;">🏢 ${escapeHtml(bld.name)}${prop.floor ? ` • ${escapeHtml(prop.floor)}` : ''}</span>` : '';
+
+  return `
+    <div class="property-card" id="card-${prop.id}">
+      <div class="prop-card-header">
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+          <span class="prop-type-tag">${escapeHtml(prop.type || 'Imóvel')}</span>
+          ${bldTag}
+        </div>
+        ${statusBadge}
+      </div>
+
+      <div class="prop-card-body">
+        <h3 class="prop-title">${escapeHtml(prop.title)}</h3>
+        <p class="prop-address">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          ${escapeHtml(prop.address || 'Endereço não informado')}
+        </p>
+
+        <div class="prop-meta-row">
+          ${prop.ucNumber ? `
+            <span class="uc-pill" title="Unidade Consumidora de Energia/Água">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              UC: ${escapeHtml(prop.ucNumber)}
+            </span>
+          ` : ''}
+          ${maintCount > 0 ? `
+            <span class="badge badge-secondary" title="${maintCount} manutenções registradas">
+              🔧 ${maintCount} reparo(s)
+            </span>
+          ` : ''}
+        </div>
+
+        <div class="prop-financials">
+          <div class="prop-price-row">
+            <span class="prop-price-label">Aluguel Total / mês:</span>
+            <span class="prop-total-price">${formatCurrency(totalVal)}</span>
+          </div>
+          <div class="prop-breakdown-sub">
+            Aluguel: ${formatCurrency(prop.rentValue)} 
+            ${prop.condoValue ? `+ Cond.: ${formatCurrency(prop.condoValue)}` : ''} 
+            ${prop.iptuValue ? `+ IPTU: ${formatCurrency(prop.iptuValue)}` : ''}
+          </div>
+        </div>
+
+        <div class="prop-tenant-box">
+          <div class="tenant-details">
+            <span class="tenant-label">Morador / Locatário</span>
+            <span class="tenant-name">${escapeHtml(prop.tenantName || '— Imóvel Desocupado —')}</span>
+            ${prop.tenantCpf ? `<span class="tenant-cpf-tag">CPF: ${escapeHtml(prop.tenantCpf)}</span>` : ''}
+          </div>
+          ${prop.status === 'alugado' ? `
+            <div style="text-align: right;">
+              <span class="tenant-label">Vencimento</span>
+              <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: block;">Dia ${prop.dueDay}</span>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+
+      <div class="prop-card-footer">
+        <div class="card-footer-left">
+          <button class="btn btn-primary btn-sm" onclick="openPropertyDetails('${prop.id}')" title="Ver ficha completa do morador, documentos e manutenções">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Ficha & Manutenções</span>
+          </button>
+        </div>
+        <div class="card-footer-right">
+          <button class="btn btn-secondary btn-sm" onclick="editProperty('${prop.id}')" title="Editar informações do cadastro">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="deleteProperty('${prop.id}')" title="Excluir imóvel" style="color: #f87171;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderProperties() {
   const container = document.getElementById('propertiesGrid');
   if (!container) return;
@@ -722,93 +1144,74 @@ function renderProperties() {
     return;
   }
 
-  container.innerHTML = filtered.map(prop => {
-    const totalVal = (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
-    const maintCount = (prop.maintenances || []).length;
+  // Check view mode
+  if (state.propertiesViewMode === 'grouped') {
+    // Render grouped by building
+    const bldGroups = {};
+    const unassigned = [];
 
-    let statusBadge = '';
-    if (prop.status === 'alugado') {
-      statusBadge = '<span class="badge badge-success">Alugado</span>';
-    } else if (prop.status === 'disponivel') {
-      statusBadge = '<span class="badge badge-info">Disponível</span>';
-    } else {
-      statusBadge = '<span class="badge badge-warning">Em Manutenção</span>';
+    filtered.forEach(p => {
+      if (p.buildingId) {
+        if (!bldGroups[p.buildingId]) bldGroups[p.buildingId] = [];
+        bldGroups[p.buildingId].push(p);
+      } else {
+        unassigned.push(p);
+      }
+    });
+
+    let groupedHtml = '';
+
+    // Render buildings that have properties
+    state.buildings.forEach(bld => {
+      const bldProps = bldGroups[bld.id] || [];
+      if (bldProps.length === 0) return;
+
+      groupedHtml += `
+        <div class="grouped-building-box" style="grid-column: 1 / -1;">
+          <div class="grouped-building-header">
+            <div class="grouped-building-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
+              <span>${escapeHtml(bld.name)}</span>
+              <span class="badge badge-info" style="font-size: 0.75rem;">${bldProps.length} unidades</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="switchTab('buildings'); handleBuildingSelectChange('${bld.id}');">
+              <span>Ver no Painel do Prédio ➔</span>
+            </button>
+          </div>
+          <div class="grouped-building-body">
+            <div class="properties-grid" style="padding: 0;">
+              ${bldProps.map(renderPropertyCardHtml).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    });
+
+    // Unassigned properties
+    if (unassigned.length > 0) {
+      groupedHtml += `
+        <div class="grouped-building-box" style="grid-column: 1 / -1;">
+          <div class="grouped-building-header">
+            <div class="grouped-building-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span>Imóveis Avulsos (Sem Prédio Vinculado)</span>
+              <span class="badge badge-secondary" style="font-size: 0.75rem;">${unassigned.length} imóveis</span>
+            </div>
+          </div>
+          <div class="grouped-building-body">
+            <div class="properties-grid" style="padding: 0;">
+              ${unassigned.map(renderPropertyCardHtml).join('')}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
-    return `
-      <div class="property-card" id="card-${prop.id}">
-        <div class="prop-card-header">
-          <span class="prop-type-tag">${escapeHtml(prop.type || 'Imóvel')}</span>
-          ${statusBadge}
-        </div>
-
-        <div class="prop-card-body">
-          <h3 class="prop-title">${escapeHtml(prop.title)}</h3>
-          <p class="prop-address">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            ${escapeHtml(prop.address || 'Endereço não informado')}
-          </p>
-
-          <div class="prop-meta-row">
-            ${prop.ucNumber ? `
-              <span class="uc-pill" title="Unidade Consumidora de Energia/Água">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                UC: ${escapeHtml(prop.ucNumber)}
-              </span>
-            ` : ''}
-            ${maintCount > 0 ? `
-              <span class="badge badge-secondary" title="${maintCount} manutenções registradas">
-                🔧 ${maintCount} reparo(s)
-              </span>
-            ` : ''}
-          </div>
-
-          <div class="prop-financials">
-            <div class="prop-price-row">
-              <span class="prop-price-label">Aluguel Total / mês:</span>
-              <span class="prop-total-price">${formatCurrency(totalVal)}</span>
-            </div>
-            <div class="prop-breakdown-sub">
-              Aluguel: ${formatCurrency(prop.rentValue)} 
-              ${prop.condoValue ? `+ Cond.: ${formatCurrency(prop.condoValue)}` : ''} 
-              ${prop.iptuValue ? `+ IPTU: ${formatCurrency(prop.iptuValue)}` : ''}
-            </div>
-          </div>
-
-          <div class="prop-tenant-box">
-            <div class="tenant-details">
-              <span class="tenant-label">Morador / Locatário</span>
-              <span class="tenant-name">${escapeHtml(prop.tenantName || '— Imóvel Desocupado —')}</span>
-              ${prop.tenantCpf ? `<span class="tenant-cpf-tag">CPF: ${escapeHtml(prop.tenantCpf)}</span>` : ''}
-            </div>
-            ${prop.status === 'alugado' ? `
-              <div style="text-align: right;">
-                <span class="tenant-label">Vencimento</span>
-                <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-primary); display: block;">Dia ${prop.dueDay}</span>
-              </div>
-            ` : ''}
-          </div>
-        </div>
-
-        <div class="prop-card-footer">
-          <div class="card-footer-left">
-            <button class="btn btn-primary btn-sm" onclick="openPropertyDetails('${prop.id}')" title="Ver ficha completa do morador, documentos e manutenções">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>Ficha & Manutenções</span>
-            </button>
-          </div>
-          <div class="card-footer-right">
-            <button class="btn btn-secondary btn-sm" onclick="editProperty('${prop.id}')" title="Editar informações do cadastro">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
-            </button>
-            <button class="btn btn-secondary btn-sm" onclick="deleteProperty('${prop.id}')" title="Excluir imóvel" style="color: #f87171;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    `;
-  }).join('');
+    container.innerHTML = groupedHtml;
+  } else {
+    // Normal flat grid
+    container.innerHTML = filtered.map(renderPropertyCardHtml).join('');
+  }
 }
 
 /* ==========================================================
@@ -999,12 +1402,16 @@ function openWhatsAppReminder(propertyId) {
    ========================================================== */
 
 function openPropertyModal(propId = null) {
+  populateBuildingSelects();
   const modal = document.getElementById('propertyModal');
   const form = document.getElementById('propertyForm');
   const titleElem = document.getElementById('propertyModalTitle');
 
   form.reset();
   document.getElementById('propertyId').value = '';
+  document.getElementById('propBuildingId').value = '';
+  document.getElementById('propFloor').value = '';
+  document.getElementById('propUnitNumber').value = '';
 
   if (propId) {
     const prop = state.properties.find(p => p.id === propId);
@@ -1014,6 +1421,9 @@ function openPropertyModal(propId = null) {
     document.getElementById('propertyId').value = prop.id;
     document.getElementById('propTitle').value = prop.title || '';
     document.getElementById('propType').value = prop.type || 'Apartamento';
+    document.getElementById('propBuildingId').value = prop.buildingId || '';
+    document.getElementById('propFloor').value = prop.floor || '';
+    document.getElementById('propUnitNumber').value = prop.unitNumber || '';
     document.getElementById('propAddress').value = prop.address || '';
     document.getElementById('propUcNumber').value = prop.ucNumber || '';
     document.getElementById('propRentValue').value = prop.rentValue || '';
@@ -1055,12 +1465,36 @@ function closePropertyModal() {
   document.getElementById('propertyModal').style.display = 'none';
 }
 
+function handlePropBuildingSelect(bldId) {
+  if (!bldId) return;
+  const bld = state.buildings.find(b => b.id === bldId);
+  if (!bld) return;
+  const addressInput = document.getElementById('propAddress');
+  if (addressInput && !addressInput.value.trim()) {
+    addressInput.value = bld.address || '';
+  }
+}
+
+function openPropertyModalForFloor(buildingId, floorName) {
+  openPropertyModal();
+  const bld = state.buildings.find(b => b.id === buildingId);
+  document.getElementById('propBuildingId').value = buildingId;
+  document.getElementById('propFloor').value = floorName;
+  document.getElementById('propType').value = 'Kitnet / Studio';
+  if (bld) {
+    document.getElementById('propAddress').value = `${bld.address || ''} - ${floorName}`;
+  }
+}
+
 function handlePropertyFormSubmit(e) {
   e.preventDefault();
 
   const id = document.getElementById('propertyId').value;
   const title = document.getElementById('propTitle').value.trim();
   const type = document.getElementById('propType').value;
+  const buildingId = document.getElementById('propBuildingId').value || null;
+  const floor = document.getElementById('propFloor').value.trim() || null;
+  const unitNumber = document.getElementById('propUnitNumber').value.trim() || null;
   const address = document.getElementById('propAddress').value.trim();
   const ucNumber = document.getElementById('propUcNumber').value.trim();
   const rentValue = parseFloat(document.getElementById('propRentValue').value) || 0;
@@ -1090,7 +1524,7 @@ function handlePropertyFormSubmit(e) {
     if (idx !== -1) {
       const prevMaintenances = state.properties[idx].maintenances || [];
       state.properties[idx] = {
-        id, title, type, address, ucNumber, rentValue, condoValue, iptuValue, dueDay, status,
+        id, title, type, buildingId, floor, unitNumber, address, ucNumber, rentValue, condoValue, iptuValue, dueDay, status,
         tenantName, tenantPhone, tenantRg, tenantCpf, moveInDate, moveOutDate,
         contractNumber, contractDoc, incomeProof, incomeProofDoc,
         guarantorName, guarantorCpf, guarantorPhone,
@@ -1101,7 +1535,7 @@ function handlePropertyFormSubmit(e) {
   } else {
     const newProp = {
       id: `prop-${Date.now()}`,
-      title, type, address, ucNumber, rentValue, condoValue, iptuValue, dueDay, status,
+      title, type, buildingId, floor, unitNumber, address, ucNumber, rentValue, condoValue, iptuValue, dueDay, status,
       tenantName, tenantPhone, tenantRg, tenantCpf, moveInDate, moveOutDate,
       contractNumber, contractDoc, incomeProof, incomeProofDoc,
       guarantorName, guarantorCpf, guarantorPhone,
@@ -1136,6 +1570,561 @@ function deleteProperty(propId) {
     renderApp();
     showToast('Imóvel removido.', 'info');
   }
+}
+
+/* ==========================================================
+   Tab 4: Buildings & Condos Management & Structural Maintenance
+   ========================================================== */
+
+function populateBuildingSelects() {
+  const bldSelect = document.getElementById('buildingSelect');
+  const propBldSelect = document.getElementById('propBuildingId');
+  const quBldSelect = document.getElementById('quBuildingSelect');
+
+  if (bldSelect) {
+    bldSelect.innerHTML = state.buildings.map(b => `
+      <option value="${b.id}" ${b.id === state.activeBuildingId ? 'selected' : ''}>🏢 ${escapeHtml(b.name)}</option>
+    `).join('');
+  }
+
+  if (propBldSelect) {
+    const currentVal = propBldSelect.value;
+    propBldSelect.innerHTML = `
+      <option value="">Nenhum (Imóvel Avulso)</option>
+      ${state.buildings.map(b => `<option value="${b.id}">🏢 ${escapeHtml(b.name)}</option>`).join('')}
+    `;
+    if (currentVal) propBldSelect.value = currentVal;
+  }
+
+  if (quBldSelect) {
+    quBldSelect.innerHTML = state.buildings.map(b => `
+      <option value="${b.id}" ${b.id === state.activeBuildingId ? 'selected' : ''}>🏢 ${escapeHtml(b.name)}</option>
+    `).join('');
+  }
+}
+
+function handleBuildingSelectChange(bldId) {
+  state.activeBuildingId = bldId;
+  renderBuildings();
+}
+
+function switchBuildingSubTab(tab) {
+  state.activeBuildingSubTab = tab;
+  const isFloors = tab === 'floors';
+  const tabFloorsBtn = document.getElementById('bldTabFloorsBtn');
+  const tabMaintBtn = document.getElementById('bldTabMaintBtn');
+  if (tabFloorsBtn) tabFloorsBtn.classList.toggle('active', isFloors);
+  if (tabMaintBtn) tabMaintBtn.classList.toggle('active', !isFloors);
+
+  const subViewFloors = document.getElementById('bldSubViewFloors');
+  const subViewMaint = document.getElementById('bldSubViewMaint');
+  if (subViewFloors) subViewFloors.style.display = isFloors ? 'block' : 'none';
+  if (subViewMaint) subViewMaint.style.display = isFloors ? 'none' : 'block';
+}
+
+function renderBuildings() {
+  const container = document.getElementById('buildingFloorsContainer');
+  const select = document.getElementById('buildingSelect');
+  if (!container || !select) return;
+
+  if (state.buildings.length === 0) {
+    const overviewCard = document.getElementById('buildingOverviewCard');
+    if (overviewCard) overviewCard.style.display = 'none';
+    container.innerHTML = `
+      <div style="text-align: center; padding: 48px 20px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+        <p style="color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 16px;">Nenhum prédio cadastrado ainda.</p>
+        <button class="btn btn-primary" onclick="openBuildingModal()">+ Cadastrar Primeiro Prédio</button>
+      </div>`;
+    return;
+  }
+
+  const overviewCard = document.getElementById('buildingOverviewCard');
+  if (overviewCard) overviewCard.style.display = 'block';
+
+  // Ensure activeBuildingId is set
+  if (!state.activeBuildingId || !state.buildings.some(b => b.id === state.activeBuildingId)) {
+    state.activeBuildingId = state.buildings[0].id;
+  }
+
+  select.value = state.activeBuildingId;
+
+  const currentBld = state.buildings.find(b => b.id === state.activeBuildingId);
+  if (!currentBld) return;
+
+  // Header and KPI details
+  document.getElementById('bldHeaderName').textContent = currentBld.name;
+  document.getElementById('bldHeaderAddress').textContent = currentBld.address || 'Endereço não informado';
+  document.getElementById('bldHeaderDesc').textContent = currentBld.description || 'Prédio residencial';
+  document.getElementById('bldHeaderFloorsCount').textContent = `${currentBld.totalFloors || 1} Andar(es)`;
+
+  // KPIs
+  const bldUnits = state.properties.filter(p => p.buildingId === currentBld.id);
+  const rentedUnits = bldUnits.filter(p => p.status === 'alugado');
+  const occupancyPct = bldUnits.length > 0 ? Math.round((rentedUnits.length / bldUnits.length) * 100) : 0;
+  const bldRevenue = rentedUnits.reduce((acc, p) => acc + (p.rentValue || 0) + (p.condoValue || 0) + (p.iptuValue || 0), 0);
+  const bldMaints = currentBld.maintenances || [];
+  const bldMaintTotal = bldMaints.reduce((acc, m) => acc + (parseFloat(m.cost) || 0), 0);
+
+  document.getElementById('bldKpiUnits').textContent = bldUnits.length;
+  document.getElementById('bldKpiOccupancy').textContent = `${occupancyPct}% (${rentedUnits.length}/${bldUnits.length})`;
+  document.getElementById('bldKpiRevenue').textContent = formatCurrency(bldRevenue);
+  document.getElementById('bldKpiMaintenance').textContent = formatCurrency(bldMaintTotal);
+
+  document.getElementById('bldCountUnitsBadge').textContent = bldUnits.length;
+  document.getElementById('bldCountMaintBadge').textContent = bldMaints.length;
+
+  // Render Floors and Units
+  renderBuildingFloors(currentBld, bldUnits);
+
+  // Render Building Maintenances
+  renderBuildingMaintenances(currentBld);
+}
+
+function renderBuildingFloors(currentBld, bldUnits) {
+  const container = document.getElementById('buildingFloorsContainer');
+  if (!container) return;
+
+  // Collect floor names: based on totalFloors AND existing properties
+  const floorSet = new Set();
+  const totalF = parseInt(currentBld.totalFloors, 10) || 1;
+  for (let i = 1; i <= totalF; i++) {
+    floorSet.add(`${i}º Andar`);
+  }
+  bldUnits.forEach(u => {
+    if (u.floor) floorSet.add(u.floor);
+  });
+
+  // Sort floors logically (1º Andar, 2º Andar...)
+  const sortedFloors = Array.from(floorSet).sort((a, b) => {
+    const numA = parseInt(a.replace(/\D/g, ''), 10) || 999;
+    const numB = parseInt(b.replace(/\D/g, ''), 10) || 999;
+    return numA - numB;
+  });
+
+  if (sortedFloors.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; padding: 40px; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px dashed var(--border-color);">
+        <p style="color: var(--text-secondary); margin-bottom: 12px;">Nenhum quarto cadastrado neste prédio ainda.</p>
+        <button class="btn btn-primary btn-sm" onclick="openQuickUnitsModal()">Gerar Quartos em Lote</button>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = sortedFloors.map(floorName => {
+    const unitsOnFloor = bldUnits.filter(u => (u.floor || '1º Andar') === floorName);
+    const rentedOnFloor = unitsOnFloor.filter(u => u.status === 'alugado');
+    const floorRevenue = rentedOnFloor.reduce((acc, u) => acc + (u.rentValue || 0) + (u.condoValue || 0) + (u.iptuValue || 0), 0);
+    const floorNumber = floorName.replace(/\D/g, '') || '•';
+
+    let unitsHtml = '';
+    if (unitsOnFloor.length === 0) {
+      unitsHtml = `
+        <div style="grid-column: 1 / -1; text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.85rem; border: 1px dashed var(--border-subtle); border-radius: var(--radius-md);">
+          Nenhum quarto cadastrado no ${escapeHtml(floorName)} ainda.
+        </div>
+      `;
+    } else {
+      // Sort units by number (Quarto 1, Quarto 2...)
+      const sortedUnits = [...unitsOnFloor].sort((a, b) => {
+        const nA = parseInt((a.unitNumber || a.title || '').replace(/\D/g, ''), 10) || 0;
+        const nB = parseInt((b.unitNumber || b.title || '').replace(/\D/g, ''), 10) || 0;
+        return nA - nB;
+      });
+
+      unitsHtml = sortedUnits.map(prop => {
+        const totalVal = (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
+        const maintCount = (prop.maintenances || []).length;
+
+        let badge = '';
+        if (prop.status === 'alugado') {
+          badge = '<span class="badge badge-success">Alugado</span>';
+        } else if (prop.status === 'disponivel') {
+          badge = '<span class="badge badge-info">Disponível</span>';
+        } else {
+          badge = '<span class="badge badge-warning">Manutenção</span>';
+        }
+
+        const displayName = prop.unitNumber ? prop.unitNumber : prop.title;
+
+        return `
+          <div class="unit-card status-${prop.status}" id="unit-${prop.id}">
+            <div class="unit-card-header">
+              <div>
+                <div class="unit-card-title">${escapeHtml(displayName)}</div>
+                <span class="unit-card-sub">${escapeHtml(prop.title !== displayName ? prop.title : (prop.type || 'Quarto'))}</span>
+              </div>
+              ${badge}
+            </div>
+
+            <div class="unit-card-body">
+              <div class="unit-card-price">
+                ${formatCurrency(totalVal)} <span>/ mês</span>
+              </div>
+
+              ${prop.status === 'alugado' ? `
+                <div class="unit-card-tenant">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <div>
+                    <strong>${escapeHtml(prop.tenantName || 'Inquilino')}</strong>
+                    ${prop.tenantPhone ? `<span style="display: block; font-size: 0.725rem; color: var(--text-muted);">${formatPhone(prop.tenantPhone)}</span>` : ''}
+                  </div>
+                </div>
+              ` : prop.status === 'manutencao' ? `
+                <div class="unit-card-vacant text-amber">
+                  🔧 Em manutenção / reforma
+                </div>
+              ` : `
+                <div class="unit-card-vacant">
+                  ✨ Vago • Pronto para alugar
+                </div>
+              `}
+
+              ${maintCount > 0 ? `
+                <div style="font-size: 0.725rem; color: var(--text-muted);">
+                  Reparos na unidade: <strong>${maintCount}</strong>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="unit-card-footer">
+              <button class="btn btn-primary btn-sm" onclick="openPropertyDetails('${prop.id}')" title="Ficha do morador, documentos e manutenções do quarto">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                <span>Ficha & Reparos</span>
+              </button>
+              <div style="display: flex; gap: 4px;">
+                <button class="btn btn-secondary btn-sm" onclick="editProperty('${prop.id}')" title="Editar dados do quarto">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </button>
+                <button class="btn btn-secondary btn-sm" onclick="deleteProperty('${prop.id}')" title="Excluir quarto" style="color: #f87171;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    return `
+      <div class="floor-block" id="floor-${floorName.replace(/\s+/g, '-')}">
+        <div class="floor-header">
+          <div class="floor-header-left">
+            <span class="floor-badge-icon">${floorNumber}</span>
+            <div>
+              <span class="floor-title">${escapeHtml(floorName)}</span>
+              <span class="floor-stats-badge">${unitsOnFloor.length} quartos • ${rentedOnFloor.length} alugados</span>
+            </div>
+          </div>
+          <div class="floor-header-right">
+            <span class="floor-revenue">Receita: <strong>${formatCurrency(floorRevenue)}</strong>/mês</span>
+            <button class="btn btn-secondary btn-sm" onclick="openPropertyModalForFloor('${currentBld.id}', '${escapeHtml(floorName)}')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              <span>+ Adicionar Quarto</span>
+            </button>
+          </div>
+        </div>
+        <div class="floor-units-grid">
+          ${unitsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBuildingMaintenances(currentBld) {
+  const totalCostDiv = document.getElementById('bldMaintTotalCost');
+  const listContainer = document.getElementById('buildingMaintListContainer');
+  if (!totalCostDiv || !listContainer) return;
+
+  const maints = currentBld.maintenances || [];
+  const total = maints.reduce((acc, m) => acc + (parseFloat(m.cost) || 0), 0);
+  totalCostDiv.textContent = formatCurrency(total);
+
+  if (maints.length === 0) {
+    listContainer.innerHTML = `
+      <div style="text-align: center; padding: 32px; background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-md); color: var(--text-muted);">
+        Nenhum reparo ou manutenção estrutural registrado para este prédio até o momento.
+      </div>
+    `;
+    return;
+  }
+
+  const sorted = [...maints].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+  listContainer.innerHTML = sorted.map(m => `
+    <div class="maint-item-card" id="bmaint-${m.id}">
+      <div class="maint-item-left">
+        <span class="maint-date-badge">${formatDateDisplay(m.date)}</span>
+        <div>
+          <div class="maint-title">${escapeHtml(m.description)}</div>
+          <div class="maint-meta">
+            Responsável: <strong>${escapeHtml(m.responsible || 'Proprietário')}</strong> • 
+            Status: <span class="badge ${m.status === 'Concluído' ? 'badge-success' : 'badge-warning'}" style="padding: 1px 6px; font-size: 0.65rem;">${escapeHtml(m.status || 'Concluído')}</span>
+            ${m.doc ? ` • <button class="text-link" onclick="openCustomDocPreview('Comprovante de Reparo Predial', '${escapeHtml(m.doc)}')">Ver Anexo</button>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="maint-item-right">
+        <span class="maint-cost-val">${formatCurrency(m.cost)}</span>
+        <button class="btn btn-secondary btn-sm" onclick="deleteBuildingMaintenance('${m.id}')" title="Excluir registro de manutenção do prédio" style="color: #f87171; padding: 4px 8px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/></svg>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleNewBuildingMaintForm() {
+  const panel = document.getElementById('newBuildingMaintPanel');
+  const isHidden = panel.style.display === 'none';
+  panel.style.display = isHidden ? 'block' : 'none';
+  if (isHidden) {
+    document.getElementById('bldMaintDate').value = state.currentDate.toISOString().slice(0, 10);
+  }
+}
+
+function handleNewBuildingMaintenance(e) {
+  e.preventDefault();
+  const currentBld = state.buildings.find(b => b.id === state.activeBuildingId);
+  if (!currentBld) return;
+
+  if (!currentBld.maintenances) currentBld.maintenances = [];
+
+  const date = document.getElementById('bldMaintDate').value;
+  const description = document.getElementById('bldMaintDesc').value.trim();
+  const cost = parseFloat(document.getElementById('bldMaintCost').value) || 0;
+  const responsible = document.getElementById('bldMaintResponsible').value;
+  const status = document.getElementById('bldMaintStatus').value;
+  const doc = document.getElementById('bldMaintDoc').value.trim();
+
+  const newMaint = {
+    id: `bmaint-${Date.now()}`,
+    date,
+    description,
+    cost,
+    responsible,
+    status,
+    doc
+  };
+
+  currentBld.maintenances.push(newMaint);
+  saveBuildings();
+
+  document.getElementById('newBuildingMaintForm').reset();
+  document.getElementById('newBuildingMaintPanel').style.display = 'none';
+
+  renderBuildings();
+  showToast('Manutenção do prédio registrada com sucesso!', 'success');
+}
+
+function deleteBuildingMaintenance(maintId) {
+  const currentBld = state.buildings.find(b => b.id === state.activeBuildingId);
+  if (!currentBld || !currentBld.maintenances) return;
+
+  if (confirm('Deseja remover este registro de manutenção predial?')) {
+    currentBld.maintenances = currentBld.maintenances.filter(m => m.id !== maintId);
+    saveBuildings();
+    renderBuildings();
+    showToast('Registro de manutenção do prédio removido.', 'info');
+  }
+}
+
+function openBuildingModal(bldId = null) {
+  const modal = document.getElementById('buildingModal');
+  const form = document.getElementById('buildingForm');
+  const titleElem = document.getElementById('buildingModalTitle');
+  const delBtn = document.getElementById('btnDeleteBuilding');
+
+  form.reset();
+  document.getElementById('buildingId').value = '';
+
+  if (bldId) {
+    const bld = state.buildings.find(b => b.id === bldId);
+    if (!bld) return;
+    titleElem.textContent = 'Editar Prédio / Condomínio';
+    document.getElementById('buildingId').value = bld.id;
+    document.getElementById('bldFormName').value = bld.name || '';
+    document.getElementById('bldFormFloors').value = bld.totalFloors || 2;
+    document.getElementById('bldFormAddress').value = bld.address || '';
+    document.getElementById('bldFormDesc').value = bld.description || '';
+    if (delBtn) delBtn.style.display = 'block';
+  } else {
+    titleElem.textContent = 'Cadastrar Novo Prédio';
+    document.getElementById('bldFormFloors').value = 2;
+    if (delBtn) delBtn.style.display = 'none';
+  }
+
+  modal.style.display = 'flex';
+}
+
+function closeBuildingModal() {
+  document.getElementById('buildingModal').style.display = 'none';
+}
+
+function handleBuildingSubmit(e) {
+  e.preventDefault();
+  const id = document.getElementById('buildingId').value;
+  const name = document.getElementById('bldFormName').value.trim();
+  const totalFloors = parseInt(document.getElementById('bldFormFloors').value, 10) || 1;
+  const address = document.getElementById('bldFormAddress').value.trim();
+  const description = document.getElementById('bldFormDesc').value.trim();
+
+  if (id) {
+    const idx = state.buildings.findIndex(b => b.id === id);
+    if (idx !== -1) {
+      state.buildings[idx].name = name;
+      state.buildings[idx].totalFloors = totalFloors;
+      state.buildings[idx].address = address;
+      state.buildings[idx].description = description;
+      showToast('Dados do prédio atualizados com sucesso!', 'success');
+    }
+  } else {
+    const newBld = {
+      id: `bld-${Date.now()}`,
+      name,
+      totalFloors,
+      address,
+      description,
+      maintenances: []
+    };
+    state.buildings.push(newBld);
+    state.activeBuildingId = newBld.id;
+    showToast('Novo prédio cadastrado com sucesso!', 'success');
+  }
+
+  saveBuildings();
+  closeBuildingModal();
+  renderApp();
+}
+
+function editCurrentBuilding() {
+  if (state.activeBuildingId) {
+    openBuildingModal(state.activeBuildingId);
+  }
+}
+
+function deleteCurrentBuilding() {
+  const bld = state.buildings.find(b => b.id === state.activeBuildingId);
+  if (!bld) return;
+
+  if (confirm(`Tem certeza que deseja remover o prédio "${bld.name}"? Os quartos vinculados ficarão como imóveis avulsos.`)) {
+    // Detach properties
+    state.properties.forEach(p => {
+      if (p.buildingId === bld.id) {
+        p.buildingId = null;
+      }
+    });
+    saveProperties();
+
+    state.buildings = state.buildings.filter(b => b.id !== bld.id);
+    state.activeBuildingId = state.buildings[0]?.id || null;
+    saveBuildings();
+    closeBuildingModal();
+    renderApp();
+    showToast('Prédio removido.', 'info');
+  }
+}
+
+function openQuickUnitsModal() {
+  populateBuildingSelects();
+  const modal = document.getElementById('quickUnitsModal');
+  const sel = document.getElementById('quBuildingSelect');
+  if (sel && state.activeBuildingId) {
+    sel.value = state.activeBuildingId;
+  }
+  updateQuickUnitsPreview();
+  modal.style.display = 'flex';
+}
+
+function closeQuickUnitsModal() {
+  document.getElementById('quickUnitsModal').style.display = 'none';
+}
+
+function updateQuickUnitsPreview() {
+  const numFloors = parseInt(document.getElementById('quNumFloors').value, 10) || 1;
+  const unitsPerFloor = parseInt(document.getElementById('quUnitsPerFloor').value, 10) || 1;
+  const total = numFloors * unitsPerFloor;
+
+  const preview = document.getElementById('quickUnitsPreviewText');
+  if (preview) {
+    let example = '';
+    if (numFloors === 1) {
+      example = `1º Andar (Quarto 1 a ${unitsPerFloor})`;
+    } else {
+      example = `1º Andar (Quarto 1 a ${unitsPerFloor}) e 2º Andar (Quarto 1 a ${unitsPerFloor})`;
+    }
+    preview.textContent = `Serão criados ${total} quartos: ${example}.`;
+  }
+}
+
+function handleQuickUnitsGenerate(e) {
+  e.preventDefault();
+  const buildingId = document.getElementById('quBuildingSelect').value;
+  const numFloors = parseInt(document.getElementById('quNumFloors').value, 10) || 1;
+  const unitsPerFloor = parseInt(document.getElementById('quUnitsPerFloor').value, 10) || 1;
+  const unitType = document.getElementById('quUnitType').value || 'Kitnet / Studio';
+  const rentValue = parseFloat(document.getElementById('quRentValue').value) || 0;
+  const dueDay = parseInt(document.getElementById('quDueDay').value, 10) || 10;
+
+  const bld = state.buildings.find(b => b.id === buildingId);
+  if (!bld) {
+    showToast('Selecione um prédio válido.', 'danger');
+    return;
+  }
+
+  let createdCount = 0;
+  for (let f = 1; f <= numFloors; f++) {
+    const floorName = `${f}º Andar`;
+    for (let u = 1; u <= unitsPerFloor; u++) {
+      const unitNumber = `Quarto ${u}`;
+      const title = `${unitNumber} - ${floorName}`;
+      
+      const newProp = {
+        id: `prop-${Date.now()}-${f}-${u}`,
+        buildingId,
+        floor: floorName,
+        unitNumber,
+        title,
+        type: unitType,
+        address: `${bld.address || ''} - ${floorName}`,
+        ucNumber: '',
+        rentValue,
+        condoValue: 0,
+        iptuValue: 0,
+        dueDay,
+        status: 'disponivel',
+        tenantName: '',
+        tenantPhone: '',
+        tenantRg: '',
+        tenantCpf: '',
+        moveInDate: '',
+        moveOutDate: '',
+        contractNumber: '',
+        contractDoc: '',
+        incomeProof: '',
+        incomeProofDoc: '',
+        guarantorName: '',
+        guarantorCpf: '',
+        guarantorPhone: '',
+        maintenances: []
+      };
+      state.properties.push(newProp);
+      createdCount++;
+    }
+  }
+
+  // Update building totalFloors if needed
+  if ((bld.totalFloors || 0) < numFloors) {
+    bld.totalFloors = numFloors;
+    saveBuildings();
+  }
+
+  state.activeBuildingId = buildingId;
+  saveProperties();
+  ensureCurrentMonthPayments();
+  closeQuickUnitsModal();
+  renderApp();
+  showToast(`${createdCount} quartos gerados com sucesso para ${bld.name}!`, 'success');
 }
 
 /* ==========================================================
