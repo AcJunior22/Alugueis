@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RentFlow | Gestão Inteligente de Aluguéis</title>
+  <meta name="description" content="Sistema moderno e completo para gestão de aluguéis, imóveis, inquilinos, documentos e manutenções.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">RentFlow</span>
+          <span class="brand-subtitle">Gestão de Aluguéis</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="9" x="3" y="3" rx="1"/>
+            <rect width="7" height="5" x="14" y="3" rx="1"/>
+            <rect width="7" height="9" x="14" y="12" rx="1"/>
+            <rect width="7" height="5" x="3" y="16" rx="1"/>
+          </svg>
+          <span>Visão Geral</span>
+        </button>
+
+        <button class="nav-item" data-tab="properties" id="nav-properties">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
+            <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+            <path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/>
+            <path d="M10 6h4"/>
+            <path d="M10 10h4"/>
+            <path d="M10 14h4"/>
+            <path d="M10 18h4"/>
+          </svg>
+          <span>Meus Imóveis</span>
+          <span class="nav-badge" id="badge-total-properties">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="payments" id="nav-payments">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
+            <path d="M12 18V6"/>
+          </svg>
+          <span>Cobranças & Pagamentos</span>
+          <span class="nav-badge alert" id="badge-pending-payments" style="display: none;">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="avatar">AP</div>
+          <div class="user-info">
+            <span class="user-name">Antonio</span>
+            <span class="user-role">Proprietário</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+          <div class="current-period">
+            <span class="period-label">Competência de Referência:</span>
+            <div class="period-selector">
+              <button class="period-nav-btn" id="prevMonthBtn" title="Mês anterior">◀</button>
+              <span class="period-value" id="currentMonthLabel">Setembro / 2026</span>
+              <button class="period-nav-btn" id="nextMonthBtn" title="Próximo mês">▶</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" id="resetDataBtn" title="Restaurar dados de demonstração">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Restaurar Demo</span>
+          </button>
+          <button class="btn btn-primary" id="openAddPropertyBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>Novo Imóvel</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- View Container -->
+      <div class="content-body">
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section class="tab-pane active" id="pane-dashboard">
+          <div class="welcome-banner">
+            <div class="welcome-content">
+              <h1 class="welcome-title">Painel de Controle Financeiro</h1>
+              <p class="welcome-desc">Acompanhe seus rendimentos imobiliários, taxas de ocupação e vencimentos do mês.</p>
+            </div>
+            <div class="quick-status-pill" id="quickStatusPill">
+              <span class="pill-dot"></span>
+              <span class="pill-text" id="quickStatusText">Todos os aluguéis sob controle</span>
+            </div>
+          </div>
+
+          <!-- Key Performance Indicators (KPIs) -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Receita Prevista (Total)</span>
+                <div class="kpi-icon icon-blue">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-total-expected">R$ 0,00</div>
+              <div class="kpi-footer">
+                <span class="kpi-subtext" id="kpi-expected-subtext">0 imóveis contratados</span>
+              </div>
+            </div>
+
+            <div class="kpi-card highlight-green">
+              <div class="kpi-header">
+                <span class="kpi-label">Receita Recebida</span>
+                <div class="kpi-icon icon-green">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-total-received">R$ 0,00</div>
+              <div class="kpi-footer">
+                <div class="progress-bar-container">
+                  <div class="progress-bar" id="kpi-progress-bar" style="width: 0%"></div>
+                </div>
+                <span class="kpi-subtext" id="kpi-received-percent">0% recebido</span>
+              </div>
+            </div>
+
+            <div class="kpi-card highlight-amber">
+              <div class="kpi-header">
+                <span class="kpi-label">Pendente / Em Aberto</span>
+                <div class="kpi-icon icon-amber">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-total-pending">R$ 0,00</div>
+              <div class="kpi-footer">
+                <span class="kpi-subtext text-amber" id="kpi-pending-count">0 aluguéis pendentes</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Taxa de Ocupação</span>
+                <div class="kpi-icon icon-purple">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-occupancy-rate">0%</div>
+              <div class="kpi-footer">
+                <span class="kpi-subtext" id="kpi-occupancy-subtext">0 de 0 alugados</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert Section for Overdue/Upcoming -->
+          <div class="alert-box" id="overdueAlertBox" style="display: none;">
+            <div class="alert-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="alert-details">
+              <h4 class="alert-heading" id="alertHeading">Atenção para pagamentos atrasados</h4>
+              <p class="alert-message" id="alertMessage">Existem aluguéis com pagamento pendente após o vencimento.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btnGoToPayments">Ver Cobranças</button>
+          </div>
+
+          <!-- Dashboard Charts & Recent Activity Split -->
+          <div class="dashboard-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Composição do Rendimento Mensal</h3>
+                  <p class="card-subtitle">Distribuição entre recebidos, pendentes e potencial vago</p>
+                </div>
+                <span class="badge badge-info" id="chartPeriodBadge">Setembro</span>
+              </div>
+              <div class="chart-content">
+                <div class="visual-distribution">
+                  <div class="dist-bar-wrapper">
+                    <div class="dist-bar-segment segment-received" id="barSegmentReceived" style="width: 0%" title="Recebido"></div>
+                    <div class="dist-bar-segment segment-pending" id="barSegmentPending" style="width: 0%" title="Pendente"></div>
+                    <div class="dist-bar-segment segment-overdue" id="barSegmentOverdue" style="width: 0%" title="Atrasado"></div>
+                    <div class="dist-bar-segment segment-vacant" id="barSegmentVacant" style="width: 0%" title="Vago / Sem Contrato"></div>
+                  </div>
+                </div>
+                <div class="dist-legend">
+                  <div class="legend-item">
+                    <span class="legend-bullet bullet-received"></span>
+                    <span class="legend-name">Recebido:</span>
+                    <strong class="legend-val" id="legendValReceived">R$ 0</strong>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-bullet bullet-pending"></span>
+                    <span class="legend-name">Pendente no prazo:</span>
+                    <strong class="legend-val" id="legendValPending">R$ 0</strong>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-bullet bullet-overdue"></span>
+                    <span class="legend-name">Em Atraso:</span>
+                    <strong class="legend-val text-red" id="legendValOverdue">R$ 0</strong>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-bullet bullet-vacant"></span>
+                    <span class="legend-name">Potencial Vago:</span>
+                    <strong class="legend-val" id="legendValVacant">R$ 0</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Action List -->
+            <div class="card quick-actions-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Vencimentos do Mês</h3>
+                  <p class="card-subtitle">Status em tempo real de cada imóvel</p>
+                </div>
+                <button class="text-link" id="linkViewAllPayments">Ver todos</button>
+              </div>
+              <div class="quick-list" id="dashboardQuickList">
+                <!-- Dynamically injected -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: PROPERTIES ==================== -->
+        <section class="tab-pane" id="pane-properties">
+          <div class="section-toolbar">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="searchPropertyInput" placeholder="Buscar por imóvel, morador, CPF ou endereço...">
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Filtrar por:</label>
+              <div class="segmented-control" id="propertyStatusFilter">
+                <button class="seg-btn active" data-filter="all">Todos (<span id="count-prop-all">0</span>)</button>
+                <button class="seg-btn" data-filter="alugado">Alugados (<span id="count-prop-rented">0</span>)</button>
+                <button class="seg-btn" data-filter="disponivel">Disponíveis (<span id="count-prop-available">0</span>)</button>
+                <button class="seg-btn" data-filter="manutencao">Manutenção (<span id="count-prop-maintenance">0</span>)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Properties Grid -->
+          <div class="properties-grid" id="propertiesGrid">
+            <!-- Dynamically populated -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: PAYMENTS ==================== -->
+        <section class="tab-pane" id="pane-payments">
+          <div class="section-toolbar">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="searchPaymentInput" placeholder="Buscar morador, CPF ou imóvel...">
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Status do Pagamento:</label>
+              <div class="segmented-control" id="paymentStatusFilter">
+                <button class="seg-btn active" data-filter="all">Todos</button>
+                <button class="seg-btn" data-filter="pago">Pagos</button>
+                <button class="seg-btn" data-filter="pendente">Pendentes</button>
+                <button class="seg-btn" data-filter="atrasado">Atrasados</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Payments Table Card -->
+          <div class="card table-card">
+            <div class="table-responsive">
+              <table class="data-table" id="paymentsTable">
+                <thead>
+                  <tr>
+                    <th>Imóvel</th>
+                    <th>Morador & CPF</th>
+                    <th>Vencimento</th>
+                    <th>Valor Base</th>
+                    <th>Condomínio / IPTU</th>
+                    <th>Total Mês</th>
+                    <th>Status</th>
+                    <th class="text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT PROPERTY ==================== -->
+  <div class="modal-overlay" id="propertyModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="propertyModalTitle">Cadastrar / Editar Imóvel</h3>
+          <p class="modal-subtitle">Preencha todos os dados cadastrais do imóvel, morador, contrato e UC</p>
+        </div>
+        <button class="modal-close" id="closePropertyModalBtn">&times;</button>
+      </div>
+      <form id="propertyForm" class="modal-form">
+        <input type="hidden" id="propertyId">
+        
+        <!-- SECTION 1: IMÓVEL & CUSTOS -->
+        <div class="form-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>1. Dados do Imóvel & Custos</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="propTitle">Título / Identificação do Imóvel *</label>
+            <input type="text" id="propTitle" placeholder="Ex: Apartamento 402 - Ed. Jardins" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="propType">Tipo de Imóvel *</label>
+            <select id="propType" required>
+              <option value="Apartamento">Apartamento</option>
+              <option value="Casa">Casa</option>
+              <option value="Kitnet / Studio">Kitnet / Studio</option>
+              <option value="Sala Comercial">Sala Comercial</option>
+              <option value="Galpão">Galpão</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="propAddress">Endereço Completo</label>
+            <input type="text" id="propAddress" placeholder="Ex: Rua Oscar Freire, 1420 - Jardins, São Paulo - SP">
+          </div>
+          <div class="form-group flex-1">
+            <label for="propUcNumber">Número da UC (Energia / Água)</label>
+            <input type="text" id="propUcNumber" placeholder="Ex: 10928374-2">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="propRentValue">Valor do Aluguel (R$) *</label>
+            <input type="number" id="propRentValue" step="50" min="0" placeholder="2500" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="propCondoValue">Condomínio (R$)</label>
+            <input type="number" id="propCondoValue" step="10" min="0" placeholder="600">
+          </div>
+          <div class="form-group flex-1">
+            <label for="propIptuValue">IPTU Mensal (R$)</label>
+            <input type="number" id="propIptuValue" step="10" min="0" placeholder="180">
+          </div>
+          <div class="form-group flex-1">
+            <label for="propDueDay">Dia de Vencimento *</label>
+            <input type="number" id="propDueDay" min="1" max="31" value="10" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="propStatus">Situação do Imóvel *</label>
+            <select id="propStatus" required>
+              <option value="alugado">Alugado (Com Morador Ativo)</option>
+              <option value="disponivel">Disponível para Alugar (Vago)</option>
+              <option value="manutencao">Em Manutenção / Reforma</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SECTION 2: MORADOR & DOCUMENTOS -->
+        <div id="tenantSection">
+          <div class="form-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>2. Identificação do Morador (Locatário)</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="propTenantName">Nome Completo do Morador</label>
+              <input type="text" id="propTenantName" placeholder="Ex: Marcos Silva">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propTenantPhone">Telefone / WhatsApp</label>
+              <input type="tel" id="propTenantPhone" placeholder="Ex: (11) 98765-4321">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="propTenantRg">RG do Morador</label>
+              <input type="text" id="propTenantRg" placeholder="Ex: 12.345.678-9">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propTenantCpf">CPF do Morador</label>
+              <input type="text" id="propTenantCpf" placeholder="Ex: 123.456.789-00">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="propMoveInDate">Data de Entrada (Início da Locação)</label>
+              <input type="date" id="propMoveInDate">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propMoveOutDate">Data de Saída (Término Previsto)</label>
+              <input type="date" id="propMoveOutDate">
+            </div>
+          </div>
+
+          <!-- DOCUMENTOS: CONTRATO & COMPROVANTE DE RENDA -->
+          <div class="form-section-title sub-section">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>Documentos & Comprovantes</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="propContractNumber">Identificação / Nº do Contrato</label>
+              <input type="text" id="propContractNumber" placeholder="Ex: CTR-2026/04">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propContractDoc">Arquivo do Contrato (PDF / Imagem ou Caminho)</label>
+              <input type="text" id="propContractDoc" placeholder="Ex: C:\documentos\contrato_marcos.pdf">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="propIncomeProof">Comprovante de Renda (Descrição)</label>
+              <input type="text" id="propIncomeProof" placeholder="Ex: Holerite 3x o valor (Aprovado)">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propIncomeProofDoc">Arquivo do Comprovante (PDF / Imagem ou Caminho)</label>
+              <input type="text" id="propIncomeProofDoc" placeholder="Ex: C:\documentos\holerite_marcos.pdf">
+            </div>
+          </div>
+
+          <!-- SECTION 3: FIADOR -->
+          <div class="form-section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>3. Identificação do Fiador (Se houver)</span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="propGuarantorName">Nome do Fiador</label>
+              <input type="text" id="propGuarantorName" placeholder="Ex: Roberto Silva">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propGuarantorCpf">CPF / RG do Fiador</label>
+              <input type="text" id="propGuarantorCpf" placeholder="Ex: 987.654.321-11">
+            </div>
+            <div class="form-group flex-1">
+              <label for="propGuarantorPhone">Telefone do Fiador</label>
+              <input type="tel" id="propGuarantorPhone" placeholder="Ex: (11) 99988-7766">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelPropertyModalBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Informações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETAILS & MAINTENANCE (FICHA COMPLETA) ==================== -->
+  <div class="modal-overlay" id="propertyDetailsModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div>
+          <div class="modal-badge-wrapper">
+            <h3 class="modal-title" id="detailsModalTitle">Ficha do Imóvel</h3>
+            <span class="badge" id="detailsModalStatusBadge">Alugado</span>
+          </div>
+          <p class="modal-subtitle" id="detailsModalAddress">Endereço do imóvel</p>
+        </div>
+        <button class="modal-close" id="closeDetailsModalBtn">&times;</button>
+      </div>
+
+      <div class="details-tabs-bar">
+        <button class="tab-pill active" id="pillTabFicha" onclick="switchDetailsTab('ficha')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Ficha do Morador & Documentos</span>
+        </button>
+        <button class="tab-pill" id="pillTabMaint" onclick="switchDetailsTab('maint')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <span>Histórico de Manutenções (<span id="detailsMaintCount">0</span>)</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: FICHA COMPLETA -->
+      <div class="details-body" id="detailsTabFichaContent">
+        <div class="details-grid">
+          <!-- Bloco Imóvel & UC -->
+          <div class="details-block">
+            <h4 class="details-block-title">Unidade & Valores</h4>
+            <div class="details-data-row">
+              <span class="d-label">Unidade Consumidora (UC):</span>
+              <span class="d-val text-bold" id="dPropUc">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Aluguel Base:</span>
+              <span class="d-val" id="dPropRent">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Condomínio:</span>
+              <span class="d-val" id="dPropCondo">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">IPTU Mensal:</span>
+              <span class="d-val" id="dPropIptu">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Dia de Vencimento:</span>
+              <span class="d-val text-bold" id="dPropDueDay">Dia —</span>
+            </div>
+          </div>
+
+          <!-- Bloco Morador -->
+          <div class="details-block">
+            <h4 class="details-block-title">Dados do Morador</h4>
+            <div class="details-data-row">
+              <span class="d-label">Nome:</span>
+              <span class="d-val text-bold" id="dTenantName">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">CPF:</span>
+              <span class="d-val" id="dTenantCpf">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">RG:</span>
+              <span class="d-val" id="dTenantRg">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Telefone:</span>
+              <span class="d-val" id="dTenantPhone">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Período de Locação:</span>
+              <span class="d-val" id="dContractPeriod">—</span>
+            </div>
+          </div>
+
+          <!-- Bloco Fiador -->
+          <div class="details-block">
+            <h4 class="details-block-title">Fiador / Garantia</h4>
+            <div class="details-data-row">
+              <span class="d-label">Nome do Fiador:</span>
+              <span class="d-val" id="dGuarantorName">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">CPF / Documento:</span>
+              <span class="d-val" id="dGuarantorCpf">—</span>
+            </div>
+            <div class="details-data-row">
+              <span class="d-label">Telefone:</span>
+              <span class="d-val" id="dGuarantorPhone">—</span>
+            </div>
+          </div>
+
+          <!-- Bloco Documentos (com botões de abrir/visualizar) -->
+          <div class="details-block">
+            <h4 class="details-block-title">Documentos Cadastrados</h4>
+            <div class="doc-item-box">
+              <div>
+                <strong>Contrato de Locação</strong>
+                <p class="doc-sub" id="dContractRef">Ref: —</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnViewContractDoc" onclick="openDocPreview('contrato')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver PDF / Arquivo</span>
+              </button>
+            </div>
+
+            <div class="doc-item-box" style="margin-top: 10px;">
+              <div>
+                <strong>Comprovante de Renda</strong>
+                <p class="doc-sub" id="dIncomeProofRef">Ref: —</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btnViewIncomeDoc" onclick="openDocPreview('comprovante')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Ver PDF / Imagem</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANUTENÇÕES -->
+      <div class="details-body" id="detailsTabMaintContent" style="display: none;">
+        <!-- Resumo Financeiro de Manutenção -->
+        <div class="maint-summary-card">
+          <div>
+            <span class="maint-summary-label">Total Acumulado em Manutenções</span>
+            <div class="maint-summary-val" id="dMaintTotalCost">R$ 0,00</div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="toggleNewMaintForm()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <span>+ Registrar Reparo</span>
+          </button>
+        </div>
+
+        <!-- Formulário de Nova Manutenção (Colapsável) -->
+        <div class="new-maint-panel" id="newMaintPanel" style="display: none;">
+          <h5 class="panel-heading">Registrar Nova Manutenção no Imóvel</h5>
+          <form id="newMaintForm" onsubmit="handleNewMaintenance(event)">
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="maintDate">Data da Manutenção *</label>
+                <input type="date" id="maintDate" required>
+              </div>
+              <div class="form-group flex-2">
+                <label for="maintDesc">Descrição do Reparo / Serviço *</label>
+                <input type="text" id="maintDesc" placeholder="Ex: Conserto de vazamento no registro do banheiro" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="maintCost">Custo do Serviço (R$) *</label>
+                <input type="number" id="maintCost" step="10" min="0" placeholder="250" required>
+              </div>
+              <div class="form-group flex-1">
+                <label for="maintResponsible">Responsável pelo Custo</label>
+                <select id="maintResponsible">
+                  <option value="Proprietário">Proprietário (Locador)</option>
+                  <option value="Inquilino">Inquilino (Locatário)</option>
+                  <option value="Compartilhado">Compartilhado (50%)</option>
+                </select>
+              </div>
+              <div class="form-group flex-1">
+                <label for="maintStatus">Status</label>
+                <select id="maintStatus">
+                  <option value="Concluído">Concluído</option>
+                  <option value="Em andamento">Em andamento</option>
+                  <option value="Agendado">Agendado</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group flex-2">
+                <label for="maintDoc">Comprovante / Nota / Foto (Opcional)</label>
+                <input type="text" id="maintDoc" placeholder="Ex: C:\recibos\nota_encanador.pdf">
+              </div>
+              <div class="form-group flex-1" style="justify-content: flex-end;">
+                <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção</button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tabela / Lista de Manutenções -->
+        <div class="maint-list-container" id="maintListContainer">
+          <!-- Injetado dinamicamente -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="editPropertyFromDetails()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+          <span>Editar Dados Cadastrais</span>
+        </button>
+        <button class="btn btn-secondary" id="btnCloseDetailsBottom" onclick="closeDetailsModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DOCUMENT PREVIEW ==================== -->
+  <div class="modal-overlay" id="docPreviewModal" style="display: none;">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="docPreviewTitle">Visualizador de Documento</h3>
+          <p class="modal-subtitle" id="docPreviewSub">Arquivo vinculado ao cadastro</p>
+        </div>
+        <button class="modal-close" onclick="closeDocPreview()">&times;</button>
+      </div>
+      <div class="modal-form">
+        <div class="doc-viewer-card" id="docViewerContent">
+          <!-- Document display or direct link -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDocPreview()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RECEIPT (RECIBO DE QUITAÇÃO) ==================== -->
+  <div class="modal-overlay" id="receiptModal" style="display: none;">
+    <div class="modal-dialog receipt-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">Recibo de Aluguel</h3>
+          <p class="modal-subtitle">Pronto para imprimir ou salvar como comprovante</p>
+        </div>
+        <button class="modal-close" id="closeReceiptModalBtn">&times;</button>
+      </div>
+
+      <div class="receipt-paper" id="receiptPaper">
+        <div class="receipt-paper-header">
+          <div class="receipt-brand">
+            <strong>RECIBO DE PAGAMENTO DE ALUGUEL</strong>
+            <span class="receipt-code" id="receiptNumber">Nº REC-2026-0901</span>
+          </div>
+          <div class="receipt-amount-box">
+            <span class="amount-label">VALOR TOTAL</span>
+            <span class="amount-val" id="receiptTotalVal">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="receipt-body-text">
+          <p>
+            Recebi(emos) de <strong id="receiptTenantName">Nome do Inquilino</strong>, 
+            inscrito(a) no CPF sob o nº <strong id="receiptTenantCpf">000.000.000-00</strong>, 
+            a quantia de <strong id="receiptAmountWords">valor por extenso</strong>, 
+            referente ao aluguel e encargos do imóvel situado em:
+          </p>
+          <div class="receipt-address-box" id="receiptAddress">
+            Rua Exemplo, 123 - São Paulo - SP
+          </div>
+          
+          <table class="receipt-breakdown-table">
+            <thead>
+              <tr>
+                <th>Descrição do Encargo</th>
+                <th class="text-right">Valor (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="receiptBreakdownBody">
+              <!-- Itemized breakdown -->
+            </tbody>
+          </table>
+
+          <p class="receipt-reference">
+            Competência de Referência: <strong id="receiptPeriod">Setembro de 2026</strong> | 
+            Vencimento: <span id="receiptDueDate">10/09/2026</span> | 
+            UC nº: <span id="receiptUcNumber">—</span>
+          </p>
+        </div>
+
+        <div class="receipt-paper-footer">
+          <div class="receipt-signatures">
+            <div class="signature-line">
+              <span class="sig-name">Antonio (Locador)</span>
+              <span class="sig-title">Assinatura do Proprietário</span>
+            </div>
+            <div class="receipt-date-location" id="receiptDateLocation">
+              São Paulo, 10 de Setembro de 2026
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCopyReceiptText">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>Copiar Texto</span>
+        </button>
+        <button class="btn btn-primary" id="btnPrintReceipt">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+          <span>Imprimir Recibo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
