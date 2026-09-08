@@ -2116,3 +2116,350 @@ body {
   padding: 16px;
 }
 
+/* ==========================================================
+   Annual Financial Performance Chart & KPI Strip
+   ========================================================== */
+
+.annual-performance-card {
+  margin-bottom: 28px;
+  background: linear-gradient(180deg, rgba(22, 31, 48, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.35), 0 0 15px rgba(99, 102, 241, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.annual-performance-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6366f1, #10b981, #0ea5e9);
+}
+
+.annual-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.annual-title-with-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.annual-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Year Picker */
+.annual-year-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  padding: 3px 8px;
+}
+
+.annual-year-text {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  min-width: 44px;
+  text-align: center;
+  letter-spacing: -0.01em;
+}
+
+/* Mode Switcher */
+.annual-mode-switcher {
+  display: inline-flex;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  gap: 2px;
+}
+
+.annual-mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.annual-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.annual-mode-btn.active {
+  background-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.4);
+}
+
+/* Annual Mini KPI Strip */
+.annual-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.annual-kpi-pill {
+  background-color: rgba(15, 23, 42, 0.65);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  transition: all var(--transition-fast);
+}
+
+.annual-kpi-pill:hover {
+  border-color: rgba(99, 102, 241, 0.4);
+  transform: translateY(-1px);
+  background-color: rgba(22, 31, 48, 0.75);
+}
+
+.kpi-mini-label {
+  font-size: 0.725rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.kpi-mini-val {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.kpi-mini-sub {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.text-cyan {
+  color: #06b6d4 !important;
+  font-weight: 700;
+}
+
+.text-indigo {
+  color: #818cf8 !important;
+  font-weight: 700;
+}
+
+/* Chart Wrapper */
+.annual-chart-wrapper {
+  position: relative;
+  background-color: rgba(11, 17, 32, 0.6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 16px 10px 16px;
+}
+
+.annual-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  margin-bottom: 12px;
+}
+
+.chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.legend-color-box {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+.legend-color-expected {
+  background-color: #334155;
+  border: 1px dashed #64748b;
+}
+
+.legend-color-received {
+  background: linear-gradient(180deg, #34d399, #10b981);
+}
+
+.legend-color-maintenance {
+  background-color: #f59e0b;
+}
+
+.legend-color-line {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.legend-color-net {
+  background-color: #818cf8;
+}
+
+.chart-legend-hint {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* SVG Chart Container */
+.annual-svg-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.annual-svg-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 260px;
+}
+
+/* SVG Elements Styling */
+.chart-grid-line {
+  stroke: #1e293b;
+  stroke-dasharray: 4 4;
+}
+
+.chart-axis-label {
+  fill: #64748b;
+  font-size: 11px;
+  font-family: var(--font-family);
+  user-select: none;
+}
+
+.chart-month-col {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chart-month-col:hover .col-hover-rect {
+  fill: rgba(99, 102, 241, 0.1);
+}
+
+.chart-active-indicator {
+  fill: rgba(56, 189, 248, 0.08);
+  stroke: #38bdf8;
+  stroke-dasharray: 3 3;
+}
+
+/* Floating Tooltip */
+.annual-chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(99, 102, 241, 0.15);
+  font-size: 0.825rem;
+  z-index: 100;
+  min-width: 200px;
+  transform: translate(-50%, -100%);
+  margin-top: -10px;
+}
+
+.tooltip-title {
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 4px;
+  color: var(--text-secondary);
+}
+
+.tooltip-row strong {
+  color: var(--text-primary);
+}
+
+.tooltip-hint {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: #38bdf8;
+  font-style: italic;
+  text-align: center;
+}
+
+/* Collapsible Table Drawer */
+.annual-table-drawer {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  animation: fadeIn 0.2s ease;
+}
+
+.annual-breakdown-table tbody tr {
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.annual-breakdown-table tbody tr:hover {
+  background-color: rgba(99, 102, 241, 0.08);
+}
+
+.annual-breakdown-table tr.active-competence {
+  background-color: rgba(56, 189, 248, 0.08);
+  border-left: 3px solid #38bdf8;
+}
+
+@media (max-width: 768px) {
+  .annual-card-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .annual-header-controls {
+    justify-content: space-between;
+  }
+  .chart-legend-hint {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+

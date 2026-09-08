@@ -497,7 +497,10 @@ const state = {
   propertySearch: '',
   paymentFilter: 'all',
   paymentSearch: '',
-  activePropertyDetailsId: null
+  activePropertyDetailsId: null,
+  annualChartYear: 2026,
+  annualChartMode: 'comparison',
+  annualShowTable: false
 };
 
 // Month Names in PT-BR
@@ -522,6 +525,45 @@ function getPeriodKey(date) {
 
 function getPeriodLabel(date) {
   return `${MONTH_NAMES[date.getMonth()]} / ${date.getFullYear()}`;
+}
+
+function parseDateParts(dateStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return null;
+  return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+}
+
+function isPropertyActiveInPeriod(prop, date) {
+  if (prop.status !== 'alugado') return false;
+
+  // Must have a tenant name, move-in date, or contract number to be considered an active contract
+  if (!prop.tenantName && !prop.moveInDate && !prop.contractNumber) {
+    return false;
+  }
+
+  const y = date.getFullYear();
+  const m = date.getMonth();
+  const monthStart = new Date(y, m, 1);
+  const monthEnd = new Date(y, m + 1, 0, 23, 59, 59);
+
+  if (prop.moveInDate) {
+    const moveIn = parseDateParts(prop.moveInDate);
+    if (moveIn && moveIn > monthEnd) return false;
+
+    // If moveOutDate is not specified, default contract duration is 12 months from moveInDate
+    if (!prop.moveOutDate && moveIn) {
+      const defaultMoveOut = new Date(moveIn.getFullYear() + 1, moveIn.getMonth(), moveIn.getDate());
+      if (defaultMoveOut < monthStart) return false;
+    }
+  }
+
+  if (prop.moveOutDate) {
+    const moveOut = parseDateParts(prop.moveOutDate);
+    if (moveOut && moveOut < monthStart) return false;
+  }
+
+  return true;
 }
 
 function formatDateDisplay(isoString) {
@@ -567,6 +609,8 @@ function loadState() {
       state.payments = {};
       initDemoPayments();
     }
+    seedHistoricalDemoPayments();
+    ensureCurrentMonthPayments();
   } catch (err) {
     console.warn('Erro ao carregar dados do localStorage, usando defaults', err);
     state.buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
@@ -574,9 +618,8 @@ function loadState() {
     state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
     state.payments = {};
     initDemoPayments();
+    ensureCurrentMonthPayments();
   }
-
-  ensureCurrentMonthPayments();
 }
 
 function saveBuildings() {
@@ -627,6 +670,48 @@ function initDemoPayments() {
       paidAmount: 0
     }
   ];
+  seedHistoricalDemoPayments();
+  savePayments();
+}
+
+function seedHistoricalDemoPayments() {
+  if (state.payments['2026-01'] && state.payments['2026-08']) {
+    return;
+  }
+
+  const months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08'];
+  const rentedProps = state.properties.filter(p => p.status === 'alugado');
+
+  months.forEach(mKey => {
+    if (!state.payments[mKey]) {
+      state.payments[mKey] = [];
+    }
+    const [yStr, mStr] = mKey.split('-');
+    const mEnd = new Date(parseInt(yStr, 10), parseInt(mStr, 10), 0);
+
+    rentedProps.forEach(prop => {
+      if (prop.moveInDate && new Date(prop.moveInDate) > mEnd) {
+        return;
+      }
+
+      const existing = state.payments[mKey].find(p => p.propertyId === prop.id);
+      if (!existing) {
+        const totalPropMonthly = (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
+        const dueDay = String(prop.dueDay || 10).padStart(2, '0');
+        const dueIso = `${mKey}-${dueDay}`;
+
+        state.payments[mKey].push({
+          id: `pay-${prop.id}-${mKey}`,
+          propertyId: prop.id,
+          dueDate: dueIso,
+          status: 'pago',
+          paidAt: dueIso,
+          paidAmount: totalPropMonthly
+        });
+      }
+    });
+  });
+
   savePayments();
 }
 
@@ -637,10 +722,17 @@ function ensureCurrentMonthPayments() {
   }
 
   const existingPayments = state.payments[periodKey];
-  const rentedProps = state.properties.filter(p => p.status === 'alugado');
+  const activeRentedProps = state.properties.filter(p => isPropertyActiveInPeriod(p, state.currentDate));
 
-  rentedProps.forEach(prop => {
-    let payment = existingPayments.find(p => p.propertyId === prop.id);
+  // Remove pending/unpaid placeholder payments for properties that are not active in this period
+  state.payments[periodKey] = existingPayments.filter(pay => {
+    if (pay.status === 'pago') return true;
+    const prop = state.properties.find(p => p.id === pay.propertyId);
+    return prop && isPropertyActiveInPeriod(prop, state.currentDate);
+  });
+
+  activeRentedProps.forEach(prop => {
+    let payment = state.payments[periodKey].find(p => p.propertyId === prop.id);
     if (!payment) {
       const dueDay = String(prop.dueDay || 10).padStart(2, '0');
       const dueIso = `${periodKey}-${dueDay}`;
@@ -654,7 +746,7 @@ function ensureCurrentMonthPayments() {
         paidAt: null,
         paidAmount: 0
       };
-      existingPayments.push(payment);
+      state.payments[periodKey].push(payment);
     }
   });
 
@@ -763,6 +855,23 @@ function bindEvents() {
       renderPayments();
     });
   }
+
+  // Annual Performance Chart Controls
+  const prevYearBtn = document.getElementById('btnAnnualPrevYear');
+  if (prevYearBtn) prevYearBtn.addEventListener('click', () => changeAnnualChartYear(-1));
+
+  const nextYearBtn = document.getElementById('btnAnnualNextYear');
+  if (nextYearBtn) nextYearBtn.addEventListener('click', () => changeAnnualChartYear(1));
+
+  document.querySelectorAll('.annual-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-mode');
+      setAnnualChartMode(mode);
+    });
+  });
+
+  const toggleTableBtn = document.getElementById('btnToggleAnnualTable');
+  if (toggleTableBtn) toggleTableBtn.addEventListener('click', toggleAnnualBreakdownTable);
 }
 
 function switchTab(tabName) {
@@ -793,6 +902,7 @@ function setPaymentFilter(filterName) {
 
 function changeMonth(delta) {
   state.currentDate = new Date(state.currentDate.getFullYear(), state.currentDate.getMonth() + delta, 1);
+  state.annualChartYear = state.currentDate.getFullYear();
   ensureCurrentMonthPayments();
   renderApp();
   showToast(`Exibindo competência: ${getPeriodLabel(state.currentDate)}`, 'info');
@@ -842,41 +952,47 @@ function renderDashboard() {
   let overdueCount = 0;
   let pendingCount = 0;
 
-  state.properties.forEach(prop => {
+  const activeRentedProps = state.properties.filter(p => isPropertyActiveInPeriod(p, state.currentDate));
+
+  activeRentedProps.forEach(prop => {
     const totalPropMonthly = (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
+    totalExpected += totalPropMonthly;
 
-    if (prop.status === 'alugado') {
-      totalExpected += totalPropMonthly;
-
-      const pay = currentPayments.find(p => p.propertyId === prop.id);
-      if (pay) {
-        if (pay.status === 'pago') {
-          totalReceived += (pay.paidAmount || totalPropMonthly);
-        } else if (pay.status === 'atrasado') {
-          totalPending += totalPropMonthly;
-          overdueCount++;
-        } else {
-          totalPending += totalPropMonthly;
-          pendingCount++;
-        }
+    const pay = currentPayments.find(p => p.propertyId === prop.id);
+    if (pay) {
+      if (pay.status === 'pago') {
+        totalReceived += (pay.paidAmount || totalPropMonthly);
+      } else if (pay.status === 'atrasado') {
+        totalPending += totalPropMonthly;
+        overdueCount++;
       } else {
         totalPending += totalPropMonthly;
         pendingCount++;
       }
+    } else {
+      totalPending += totalPropMonthly;
+      pendingCount++;
+    }
+  });
+
+  // Include any payments that were paid even if contract is no longer active
+  currentPayments.forEach(pay => {
+    if (pay.status === 'pago' && !activeRentedProps.some(p => p.id === pay.propertyId)) {
+      totalReceived += (pay.paidAmount || 0);
     }
   });
 
   const totalVacantPotential = state.properties
-    .filter(p => p.status !== 'alugado')
+    .filter(p => !isPropertyActiveInPeriod(p, state.currentDate))
     .reduce((sum, p) => sum + (p.rentValue || 0) + (p.condoValue || 0) + (p.iptuValue || 0), 0);
 
   const totalProps = state.properties.length;
-  const rentedProps = state.properties.filter(p => p.status === 'alugado').length;
-  const occupancyPct = totalProps > 0 ? Math.round((rentedProps / totalProps) * 100) : 0;
-  const receivedPct = totalExpected > 0 ? Math.round((totalReceived / totalExpected) * 100) : 0;
+  const rentedPropsCount = activeRentedProps.length;
+  const occupancyPct = totalProps > 0 ? Math.round((rentedPropsCount / totalProps) * 100) : 0;
+  const receivedPct = totalExpected > 0 ? Math.round((totalReceived / totalExpected) * 100) : (totalReceived > 0 ? 100 : 0);
 
   document.getElementById('kpi-total-expected').textContent = formatCurrency(totalExpected);
-  document.getElementById('kpi-expected-subtext').textContent = `${rentedProps} imóveis ativos no mês`;
+  document.getElementById('kpi-expected-subtext').textContent = `${rentedPropsCount} contratos ativos no mês`;
 
   document.getElementById('kpi-total-received').textContent = formatCurrency(totalReceived);
   document.getElementById('kpi-received-percent').textContent = `${receivedPct}% arrecadado`;
@@ -885,10 +1001,10 @@ function renderDashboard() {
   document.getElementById('kpi-total-pending').textContent = formatCurrency(totalPending);
   document.getElementById('kpi-pending-count').textContent = overdueCount > 0 
     ? `${overdueCount} em atraso • ${pendingCount} a vencer`
-    : `${pendingCount} a vencer no mês`;
+    : (pendingCount > 0 ? `${pendingCount} a vencer no mês` : 'Nenhum valor pendente');
 
   document.getElementById('kpi-occupancy-rate').textContent = `${occupancyPct}%`;
-  document.getElementById('kpi-occupancy-subtext').textContent = `${rentedProps} de ${totalProps} alugados`;
+  document.getElementById('kpi-occupancy-subtext').textContent = `${rentedPropsCount} de ${totalProps} alugados`;
 
   // Badge in sidebar
   const pendingBadge = document.getElementById('badge-pending-payments');
@@ -913,9 +1029,12 @@ function renderDashboard() {
   } else if (totalPending > 0) {
     quickPill.className = 'quick-status-pill';
     quickPillText.textContent = `${pendingCount} aluguéis a vencer neste mês`;
-  } else {
+  } else if (rentedPropsCount > 0) {
     quickPill.className = 'quick-status-pill';
     quickPillText.textContent = '100% dos aluguéis do mês quitados!';
+  } else {
+    quickPill.className = 'quick-status-pill';
+    quickPillText.textContent = 'Nenhum contrato ativo nesta competência';
   }
 
   // Alert Box
@@ -950,22 +1069,23 @@ function renderDashboard() {
   document.getElementById('legendValVacant').textContent = formatCurrency(totalVacantPotential);
 
   renderDashboardQuickList(currentPayments);
+  renderAnnualPerformanceChart();
 }
 
 function renderDashboardQuickList(currentPayments) {
   const container = document.getElementById('dashboardQuickList');
   if (!container) return;
 
-  const rentedProps = state.properties.filter(p => p.status === 'alugado');
-  if (rentedProps.length === 0) {
+  const activeRentedProps = state.properties.filter(p => isPropertyActiveInPeriod(p, state.currentDate));
+  if (activeRentedProps.length === 0) {
     container.innerHTML = `
       <div style="text-align: center; padding: 24px; color: var(--text-muted);">
-        Nenhum imóvel alugado no momento.
+        Nenhum contrato ativo nesta competência (${getPeriodLabel(state.currentDate)}).
       </div>`;
     return;
   }
 
-  const sorted = [...rentedProps].sort((a, b) => (a.dueDay || 0) - (b.dueDay || 0));
+  const sorted = [...activeRentedProps].sort((a, b) => (a.dueDay || 0) - (b.dueDay || 0));
 
   container.innerHTML = sorted.map(prop => {
     const pay = currentPayments.find(p => p.propertyId === prop.id) || { status: 'pendente' };
@@ -997,6 +1117,451 @@ function renderDashboardQuickList(currentPayments) {
           ${statusBadge}
         </div>
       </div>
+    `;
+  }).join('');
+}
+
+/* ==========================================================
+   Annual Financial Performance Chart & Analytics
+   ========================================================== */
+
+function changeAnnualChartYear(delta) {
+  state.annualChartYear = (state.annualChartYear || state.currentDate.getFullYear()) + delta;
+  renderAnnualPerformanceChart();
+}
+
+function setAnnualChartMode(mode) {
+  state.annualChartMode = mode;
+  renderAnnualPerformanceChart();
+}
+
+function toggleAnnualBreakdownTable() {
+  state.annualShowTable = !state.annualShowTable;
+  const drawer = document.getElementById('annualTableDrawer');
+  const btnText = document.getElementById('btnToggleAnnualTableText');
+  if (drawer) {
+    drawer.style.display = state.annualShowTable ? 'block' : 'none';
+  }
+  if (btnText) {
+    btnText.textContent = state.annualShowTable ? 'Ocultar Tabela' : 'Ver Tabela';
+  }
+}
+
+function jumpToMonth(year, monthIndex) {
+  state.currentDate = new Date(year, monthIndex, 1);
+  state.annualChartYear = year;
+  ensureCurrentMonthPayments();
+  renderApp();
+  showToast(`Visualizando competência: ${MONTH_NAMES[monthIndex]} / ${year}`, 'info');
+}
+
+function getAnnualFinancialData(year) {
+  const monthsData = [];
+  const currentMonthKey = getPeriodKey(state.currentDate);
+  const currentYear = state.currentDate.getFullYear();
+  const currentMonthIdx = state.currentDate.getMonth();
+
+  for (let m = 0; m < 12; m++) {
+    const monthKey = `${year}-${String(m + 1).padStart(2, '0')}`;
+    const monthName = MONTH_NAMES[m];
+    const monthShort = monthName.substring(0, 3);
+    const monthDate = new Date(year, m, 1);
+
+    // 1. Expected contracted revenue for this specific month
+    let expected = 0;
+    state.properties.forEach(prop => {
+      if (isPropertyActiveInPeriod(prop, monthDate)) {
+        expected += (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0);
+      }
+    });
+
+    // 2. Received revenue from state.payments[monthKey]
+    let received = 0;
+    const monthPayments = state.payments[monthKey] || [];
+    monthPayments.forEach(pay => {
+      if (pay.status === 'pago') {
+        received += (pay.paidAmount || 0);
+      }
+    });
+
+    // 3. Maintenance expenses in this month
+    let maintenance = 0;
+    state.properties.forEach(prop => {
+      (prop.maintenances || []).forEach(maint => {
+        if (maint.date && maint.date.startsWith(monthKey)) {
+          maintenance += (maint.cost || 0);
+        }
+      });
+    });
+    state.buildings.forEach(bld => {
+      (bld.maintenances || []).forEach(bmaint => {
+        if (bmaint.date && bmaint.date.startsWith(monthKey)) {
+          maintenance += (bmaint.cost || 0);
+        }
+      });
+    });
+
+    // 4. Net Income
+    const netIncome = received - maintenance;
+
+    // 5. Efficiency
+    const efficiency = expected > 0 ? Math.round((received / expected) * 100) : 0;
+
+    const isCurrentMonth = (monthKey === currentMonthKey);
+    const isPastMonth = (year < currentYear) || (year === currentYear && m < currentMonthIdx);
+    const isFutureMonth = (year > currentYear) || (year === currentYear && m > currentMonthIdx);
+
+    monthsData.push({
+      monthIndex: m,
+      monthKey,
+      monthName,
+      monthShort,
+      expected,
+      received,
+      maintenance,
+      netIncome,
+      efficiency,
+      isCurrentMonth,
+      isPastMonth,
+      isFutureMonth
+    });
+  }
+
+  return monthsData;
+}
+
+function renderAnnualPerformanceChart() {
+  const year = state.annualChartYear || state.currentDate.getFullYear();
+  const mode = state.annualChartMode || 'comparison';
+  const data = getAnnualFinancialData(year);
+
+  // Update Year in Header and Table
+  const yearBadge = document.getElementById('annualYearBadge');
+  if (yearBadge) yearBadge.textContent = `Exercício ${year}`;
+  const yearText = document.getElementById('annualSelectedYearText');
+  if (yearText) yearText.textContent = year;
+  const tableYearSpan = document.getElementById('annualTableYearSpan');
+  if (tableYearSpan) tableYearSpan.textContent = year;
+
+  // Update mode buttons
+  document.querySelectorAll('.annual-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+  });
+
+  // Calculate annual summary aggregates
+  let totalExpected = 0;
+  let totalReceived = 0;
+  let totalMaintenance = 0;
+  let monthsWithRevenue = 0;
+
+  data.forEach(d => {
+    totalExpected += d.expected;
+    totalReceived += d.received;
+    totalMaintenance += d.maintenance;
+    if (d.received > 0) monthsWithRevenue++;
+  });
+
+  const netAnnual = totalReceived - totalMaintenance;
+  const avgMonthly = monthsWithRevenue > 0 ? (totalReceived / monthsWithRevenue) : 0;
+  const efficiency = totalExpected > 0 ? Math.round((totalReceived / totalExpected) * 100) : 0;
+
+  // Update mini KPIs
+  const elReceived = document.getElementById('annualKpiReceived');
+  if (elReceived) elReceived.textContent = formatCurrency(totalReceived);
+  const elReceivedSub = document.getElementById('annualKpiReceivedSub');
+  if (elReceivedSub) elReceivedSub.textContent = `de ${formatCurrency(totalExpected)} previstos`;
+
+  const elAvg = document.getElementById('annualKpiAverage');
+  if (elAvg) elAvg.textContent = formatCurrency(avgMonthly);
+  const elAvgSub = document.getElementById('annualKpiAverageSub');
+  if (elAvgSub) elAvgSub.textContent = `média em ${monthsWithRevenue} mês(es) com arrecadação`;
+
+  const elMaint = document.getElementById('annualKpiMaintenance');
+  if (elMaint) elMaint.textContent = formatCurrency(totalMaintenance);
+
+  const elNet = document.getElementById('annualKpiNet');
+  if (elNet) elNet.textContent = formatCurrency(netAnnual);
+  const elNetSub = document.getElementById('annualKpiNetSub');
+  if (elNetSub) elNetSub.textContent = netAnnual >= 0 ? 'saldo superavitário consolidado' : 'déficit acumulado no exercício';
+
+  const elEff = document.getElementById('annualKpiEfficiency');
+  if (elEff) elEff.textContent = `${efficiency}%`;
+
+  // Render SVG Chart
+  renderAnnualSvg(data, year, mode);
+
+  // Render Breakdown Table
+  renderAnnualBreakdownTable(data, year);
+}
+
+function renderAnnualSvg(data, year, mode) {
+  const container = document.getElementById('annualChartSvgContainer');
+  if (!container) return;
+
+  const svgWidth = 960;
+  const svgHeight = 270;
+  const padLeft = 70;
+  const padRight = 20;
+  const padTop = 25;
+  const padBottom = 38;
+  const plotWidth = svgWidth - padLeft - padRight;
+  const plotHeight = svgHeight - padTop - padBottom;
+  const colWidth = plotWidth / 12;
+
+  // Find max value to calibrate Y scale
+  const rawMax = Math.max(...data.map(d => Math.max(d.expected, d.received, d.maintenance, d.netIncome, 0)), 1000);
+  let maxCeil = 10000;
+  if (rawMax > 40000) maxCeil = Math.ceil(rawMax / 10000) * 10000;
+  else if (rawMax > 20000) maxCeil = Math.ceil(rawMax / 5000) * 5000;
+  else if (rawMax > 10000) maxCeil = Math.ceil(rawMax / 2500) * 2500;
+  else maxCeil = Math.ceil(rawMax / 1000) * 1000;
+
+  const getY = (val) => padTop + plotHeight - ((Math.max(0, val) / maxCeil) * plotHeight);
+  const getHeight = (val) => (Math.max(0, val) / maxCeil) * plotHeight;
+
+  // Generate horizontal grid lines & labels
+  const steps = [0, 0.333, 0.666, 1];
+  const gridLinesHtml = steps.map(pct => {
+    const val = maxCeil * pct;
+    const y = getY(val);
+    const label = val >= 1000 ? `R$ ${(val / 1000).toFixed(val % 1000 === 0 ? 0 : 1)}k` : `R$ ${Math.round(val)}`;
+    return `
+      <line class="chart-grid-line" x1="${padLeft}" y1="${y}" x2="${svgWidth - padRight}" y2="${y}" />
+      <text class="chart-axis-label" x="${padLeft - 10}" y="${y + 4}" text-anchor="end">${label}</text>
+    `;
+  }).join('');
+
+  // Generate Month Columns
+  let columnsHtml = '';
+  let linePoints = [];
+
+  data.forEach((d, i) => {
+    const colX = padLeft + (i * colWidth);
+    const colCenterX = colX + (colWidth / 2);
+    const netY = getY(d.netIncome);
+
+    linePoints.push(`${colCenterX},${netY}`);
+
+    let barsHtml = '';
+
+    if (mode === 'comparison') {
+      // Bar 1: Expected (soft slate outline)
+      const barW = 15;
+      const bx1 = colCenterX - 17;
+      const by1 = getY(d.expected);
+      const bh1 = getHeight(d.expected);
+      barsHtml += `<rect x="${bx1}" y="${by1}" width="${barW}" height="${bh1}" rx="3" fill="#334155" stroke="#475569" stroke-dasharray="2 2" />`;
+
+      // Bar 2: Received (vibrant emerald gradient)
+      const bx2 = colCenterX + 2;
+      const by2 = getY(d.received);
+      const bh2 = getHeight(d.received);
+      barsHtml += `<rect x="${bx2}" y="${by2}" width="${barW}" height="${bh2}" rx="3" fill="url(#gradReceivedBar)" />`;
+
+      // Maintenance bar indicator (if any)
+      if (d.maintenance > 0) {
+        const bmW = 6;
+        const bxM = colCenterX - 3;
+        const byM = getY(d.maintenance);
+        const bhM = getHeight(d.maintenance);
+        barsHtml += `<rect x="${bxM}" y="${byM}" width="${bmW}" height="${bhM}" rx="2" fill="#f59e0b" />`;
+      }
+    } else if (mode === 'received') {
+      // Wide Received Bar
+      const barW = 34;
+      const bx = colCenterX - 17;
+      const by = getY(d.received);
+      const bh = getHeight(d.received);
+      barsHtml += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="url(#gradReceivedBar)" />`;
+
+      if (d.received > 0) {
+        barsHtml += `<text x="${colCenterX}" y="${Math.max(padTop + 14, by - 6)}" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">R$ ${(d.received / 1000).toFixed(1)}k</text>`;
+      }
+    } else if (mode === 'net') {
+      // Net Income Bar
+      const barW = 34;
+      const bx = colCenterX - 17;
+      const by = getY(d.netIncome);
+      const bh = getHeight(d.netIncome);
+      const fill = d.netIncome >= 0 ? 'url(#gradNetBar)' : 'url(#gradNetNegativeBar)';
+      barsHtml += `<rect x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="4" fill="${fill}" />`;
+
+      if (d.netIncome > 0) {
+        barsHtml += `<text x="${colCenterX}" y="${Math.max(padTop + 14, by - 6)}" text-anchor="middle" fill="#a5b4fc" font-size="10" font-weight="700">R$ ${(d.netIncome / 1000).toFixed(1)}k</text>`;
+      }
+    }
+
+    // Active competence column highlight
+    let activeHighlight = '';
+    if (d.isCurrentMonth) {
+      activeHighlight = `<rect x="${colX + 3}" y="${padTop}" width="${colWidth - 6}" height="${plotHeight}" rx="4" fill="rgba(56, 189, 248, 0.05)" stroke="rgba(56, 189, 248, 0.35)" stroke-dasharray="2 2" pointer-events="none" />`;
+    }
+
+    // Month X-axis label
+    let monthLabelHtml = '';
+    if (d.isCurrentMonth) {
+      monthLabelHtml = `
+        <rect x="${colCenterX - 18}" y="${padTop + plotHeight + 10}" width="36" height="18" rx="9" fill="rgba(56, 189, 248, 0.15)" stroke="#38bdf8" stroke-width="1" />
+        <text class="chart-axis-label" x="${colCenterX}" y="${padTop + plotHeight + 23}" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="800">${d.monthShort}</text>
+      `;
+    } else {
+      monthLabelHtml = `
+        <text class="chart-axis-label" x="${colCenterX}" y="${padTop + plotHeight + 23}" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="600">${d.monthShort}</text>
+      `;
+    }
+
+    columnsHtml += `
+      <g class="chart-month-col" data-month-index="${i}">
+        ${activeHighlight}
+        ${barsHtml}
+        ${monthLabelHtml}
+        <rect class="col-hover-rect" x="${colX}" y="${padTop}" width="${colWidth}" height="${plotHeight + 35}" fill="transparent" />
+      </g>
+    `;
+  });
+
+  // Net Income Polyline (in comparison mode)
+  let netLineHtml = '';
+  if (mode === 'comparison' || mode === 'net') {
+    const polyline = `<polyline points="${linePoints.join(' ')}" fill="none" stroke="#818cf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+    const dots = data.map((d, i) => {
+      const colCenterX = padLeft + (i * colWidth) + (colWidth / 2);
+      const netY = getY(d.netIncome);
+      return `<circle cx="${colCenterX}" cy="${netY}" r="4" fill="#818cf8" stroke="#0f172a" stroke-width="2" pointer-events="none" />`;
+    }).join('');
+    netLineHtml = polyline + dots;
+  }
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="none" style="width: 100%; height: auto; min-height: 260px;">
+      <defs>
+        <linearGradient id="gradReceivedBar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#34d399" />
+          <stop offset="100%" stop-color="#10b981" />
+        </linearGradient>
+        <linearGradient id="gradNetBar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a5b4fc" />
+          <stop offset="100%" stop-color="#6366f1" />
+        </linearGradient>
+        <linearGradient id="gradNetNegativeBar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f87171" />
+          <stop offset="100%" stop-color="#ef4444" />
+        </linearGradient>
+      </defs>
+
+      <!-- Grid lines -->
+      ${gridLinesHtml}
+
+      <!-- Monthly Bars & Labels -->
+      ${columnsHtml}
+
+      <!-- Net Line overlay -->
+      ${netLineHtml}
+    </svg>
+  `;
+
+  // Attach hover and click interactions to month columns
+  const cols = container.querySelectorAll('.chart-month-col');
+  const tooltip = document.getElementById('annualChartTooltip');
+
+  cols.forEach(col => {
+    col.addEventListener('mouseenter', (e) => {
+      const idx = parseInt(col.getAttribute('data-month-index'), 10);
+      const item = data[idx];
+      if (!item || !tooltip) return;
+
+      const isCur = item.isCurrentMonth;
+      tooltip.innerHTML = `
+        <div class="tooltip-title">
+          <span>${item.monthName} / ${year}</span>
+          ${isCur ? '<span class="badge badge-info" style="font-size:0.65rem;">Competência Atual</span>' : ''}
+        </div>
+        <div class="tooltip-row">
+          <span>Previsto:</span>
+          <strong>${formatCurrency(item.expected)}</strong>
+        </div>
+        <div class="tooltip-row">
+          <span>Realizado:</span>
+          <strong class="text-emerald">${formatCurrency(item.received)}</strong>
+        </div>
+        <div class="tooltip-row">
+          <span>Manutenção:</span>
+          <strong class="text-amber">${formatCurrency(item.maintenance)}</strong>
+        </div>
+        <div class="tooltip-row">
+          <span>Resultado Líquido:</span>
+          <strong class="text-indigo">${formatCurrency(item.netIncome)}</strong>
+        </div>
+        <div class="tooltip-row">
+          <span>Atingimento:</span>
+          <strong class="text-cyan">${item.efficiency}%</strong>
+        </div>
+        <div class="tooltip-hint">Clique para navegar até este mês</div>
+      `;
+      tooltip.style.display = 'block';
+    });
+
+    col.addEventListener('mousemove', (e) => {
+      if (!tooltip) return;
+      const wrapper = document.querySelector('.annual-chart-wrapper');
+      if (!wrapper) return;
+      const rect = wrapper.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    });
+
+    col.addEventListener('mouseleave', () => {
+      if (tooltip) tooltip.style.display = 'none';
+    });
+
+    col.addEventListener('click', () => {
+      const idx = parseInt(col.getAttribute('data-month-index'), 10);
+      jumpToMonth(year, idx);
+    });
+  });
+}
+
+function renderAnnualBreakdownTable(data, year) {
+  const tbody = document.getElementById('annualTableBody');
+  if (!tbody) return;
+
+  const currentMonthKey = getPeriodKey(state.currentDate);
+
+  tbody.innerHTML = data.map(d => {
+    const isCurrent = (d.monthKey === currentMonthKey);
+    let statusBadge = '';
+    if (isCurrent) {
+      statusBadge = '<span class="badge badge-info">Atual</span>';
+    } else if (d.isPastMonth) {
+      statusBadge = '<span class="badge badge-secondary">Fechado</span>';
+    } else {
+      statusBadge = '<span class="badge" style="background: rgba(148, 163, 184, 0.1); color: var(--text-muted);">Projetado</span>';
+    }
+
+    const effBadgeClass = d.efficiency >= 95 ? 'badge-success' : (d.efficiency > 50 ? 'badge-warning' : 'badge-danger');
+
+    return `
+      <tr class="${isCurrent ? 'active-competence' : ''}" onclick="jumpToMonth(${year}, ${d.monthIndex})">
+        <td>
+          <div style="font-weight: 700; color: var(--text-primary);">${d.monthName}</div>
+          <span style="font-size: 0.725rem; color: var(--text-muted);">${d.monthKey}</span>
+        </td>
+        <td class="text-right">${formatCurrency(d.expected)}</td>
+        <td class="text-right text-emerald" style="font-weight: 700;">${formatCurrency(d.received)}</td>
+        <td class="text-right text-amber">${formatCurrency(d.maintenance)}</td>
+        <td class="text-right text-indigo" style="font-weight: 700;">${formatCurrency(d.netIncome)}</td>
+        <td class="text-center">
+          <span class="badge ${effBadgeClass}">${d.efficiency}%</span>
+        </td>
+        <td class="text-center">${statusBadge}</td>
+        <td class="text-right">
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); jumpToMonth(${year}, ${d.monthIndex});" title="Abrir este mês no painel">
+            Abrir Mês
+          </button>
+        </td>
+      </tr>
     `;
   }).join('');
 }
@@ -1224,13 +1789,13 @@ function renderPayments() {
 
   const periodKey = getPeriodKey(state.currentDate);
   const currentPayments = state.payments[periodKey] || [];
-  const rentedProps = state.properties.filter(p => p.status === 'alugado');
+  const rentedProps = state.properties.filter(p => isPropertyActiveInPeriod(p, state.currentDate));
 
   if (rentedProps.length === 0) {
     tbody.innerHTML = `
       <tr>
         <td colspan="8" style="text-align: center; padding: 36px; color: var(--text-muted);">
-          Nenhum contrato ativo para gerar cobranças neste mês.
+          Nenhum contrato ativo para gerar cobranças na competência ${getPeriodLabel(state.currentDate)}.
         </td>
       </tr>`;
     return;

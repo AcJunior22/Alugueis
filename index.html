@@ -209,6 +209,135 @@
             <button class="btn btn-secondary btn-sm" id="btnGoToPayments">Ver Cobranças</button>
           </div>
 
+          <!-- Annual Financial Performance Card -->
+          <div class="card annual-performance-card" id="annualPerformanceCard">
+            <div class="annual-card-header">
+              <div class="annual-title-group">
+                <div class="annual-title-with-badge">
+                  <h3 class="card-title">Desempenho Financeiro Anual</h3>
+                  <span class="badge badge-primary" id="annualYearBadge">Exercício 2026</span>
+                </div>
+                <p class="card-subtitle">Evolução mensal de receitas arrecadadas vs. contratos, despesas de manutenção e resultado líquido</p>
+              </div>
+
+              <div class="annual-header-controls">
+                <!-- Year selector -->
+                <div class="annual-year-picker">
+                  <button class="icon-btn-sm" id="btnAnnualPrevYear" title="Ano Anterior">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+                  </button>
+                  <span class="annual-year-text" id="annualSelectedYearText">2026</span>
+                  <button class="icon-btn-sm" id="btnAnnualNextYear" title="Próximo Ano">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+                  </button>
+                </div>
+
+                <!-- Mode Switcher Buttons -->
+                <div class="annual-mode-switcher" id="annualModeSwitcher">
+                  <button class="annual-mode-btn active" data-mode="comparison" id="btnModeComparison">Comparativo</button>
+                  <button class="annual-mode-btn" data-mode="received" id="btnModeReceived">Receita Realizada</button>
+                  <button class="annual-mode-btn" data-mode="net" id="btnModeNet">Resultado Líquido</button>
+                </div>
+
+                <!-- Toggle Table Details -->
+                <button class="btn btn-secondary btn-sm" id="btnToggleAnnualTable" title="Exibir / Ocultar tabela detalhada mês a mês">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18"/></svg>
+                  <span id="btnToggleAnnualTableText">Ver Tabela</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Annual Mini-KPI Strip -->
+            <div class="annual-kpi-strip">
+              <div class="annual-kpi-pill">
+                <span class="kpi-mini-label">Total Arrecadado no Ano</span>
+                <span class="kpi-mini-val text-emerald" id="annualKpiReceived">R$ 0,00</span>
+                <span class="kpi-mini-sub" id="annualKpiReceivedSub">de R$ 0,00 previstos</span>
+              </div>
+              <div class="annual-kpi-pill">
+                <span class="kpi-mini-label">Média Mensal Realizada</span>
+                <span class="kpi-mini-val" id="annualKpiAverage">R$ 0,00</span>
+                <span class="kpi-mini-sub" id="annualKpiAverageSub">nos meses com receita</span>
+              </div>
+              <div class="annual-kpi-pill">
+                <span class="kpi-mini-label">Total em Manutenções</span>
+                <span class="kpi-mini-val text-amber" id="annualKpiMaintenance">R$ 0,00</span>
+                <span class="kpi-mini-sub" id="annualKpiMaintSub">reparos e conservação</span>
+              </div>
+              <div class="annual-kpi-pill">
+                <span class="kpi-mini-label">Resultado Líquido Anual</span>
+                <span class="kpi-mini-val text-indigo" id="annualKpiNet">R$ 0,00</span>
+                <span class="kpi-mini-sub" id="annualKpiNetSub">receita menos despesas</span>
+              </div>
+              <div class="annual-kpi-pill">
+                <span class="kpi-mini-label">Taxa de Eficiência</span>
+                <span class="kpi-mini-val text-cyan" id="annualKpiEfficiency">0%</span>
+                <span class="kpi-mini-sub" id="annualKpiEffSub">arrecadado vs previsto</span>
+              </div>
+            </div>
+
+            <!-- Dynamic Interactive SVG Chart Container -->
+            <div class="annual-chart-wrapper">
+              <div class="annual-chart-legend">
+                <div class="chart-legend-item">
+                  <span class="legend-color-box legend-color-expected"></span>
+                  <span>Previsto Contratado</span>
+                </div>
+                <div class="chart-legend-item">
+                  <span class="legend-color-box legend-color-received"></span>
+                  <span>Receita Realizada</span>
+                </div>
+                <div class="chart-legend-item">
+                  <span class="legend-color-box legend-color-maintenance"></span>
+                  <span>Manutenção</span>
+                </div>
+                <div class="chart-legend-item">
+                  <span class="legend-color-line legend-color-net"></span>
+                  <span>Resultado Líquido</span>
+                </div>
+                <div class="chart-legend-hint">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                  <span>Dica: Passe o mouse para detalhes • Clique na coluna para navegar ao mês</span>
+                </div>
+              </div>
+
+              <!-- SVG Render Target -->
+              <div class="annual-svg-container" id="annualChartSvgContainer">
+                <!-- Injected via JavaScript -->
+              </div>
+
+              <!-- Floating Tooltip for SVG Chart -->
+              <div class="annual-chart-tooltip" id="annualChartTooltip" style="display: none;"></div>
+            </div>
+
+            <!-- Collapsible Detailed Breakdown Table -->
+            <div class="annual-table-drawer" id="annualTableDrawer" style="display: none;">
+              <div class="drawer-header">
+                <h4 class="drawer-title">Detalhamento Mês a Mês do Exercício <span id="annualTableYearSpan">2026</span></h4>
+                <span class="text-muted" style="font-size: 0.8rem;">Clique no mês para abrir a competência</span>
+              </div>
+              <div class="table-responsive">
+                <table class="data-table annual-breakdown-table">
+                  <thead>
+                    <tr>
+                      <th>Mês</th>
+                      <th class="text-right">Previsto</th>
+                      <th class="text-right">Realizado</th>
+                      <th class="text-right">Manutenção</th>
+                      <th class="text-right">Resultado Líquido</th>
+                      <th class="text-center">Atingimento</th>
+                      <th class="text-center">Status</th>
+                      <th class="text-right">Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="annualTableBody">
+                    <!-- Injected via JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
           <!-- Dashboard Charts & Recent Activity Split -->
           <div class="dashboard-grid">
             <div class="card chart-card">
