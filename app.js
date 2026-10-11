@@ -7,6 +7,8 @@
 const STORAGE_KEY_PROPERTIES = 'rentflow_properties_v2';
 const STORAGE_KEY_PAYMENTS = 'rentflow_payments_v2';
 const STORAGE_KEY_BUILDINGS = 'rentflow_buildings_v2';
+const STORAGE_KEY_ACTIVITY_LOG = 'rentflow_activity_log_v2';
+const STORAGE_KEY_GDRIVE_CONFIG = 'rentflow_gdrive_config_v2';
 
 // Initial Demo Seed Data - Buildings & Condos
 const DEFAULT_BUILDINGS = [
@@ -489,6 +491,19 @@ const state = {
   properties: [],
   buildings: [],
   payments: {},
+  activityLog: [],
+  activityLogFilter: 'all',
+  gdrive: {
+    clientId: '',
+    apiKey: '',
+    accessToken: null,
+    tokenExpiresAt: 0,
+    isConnected: false,
+    isSyncing: false,
+    lastSyncTime: null,
+    fileId: null,
+    folderId: null
+  },
   activeTab: 'dashboard',
   activeBuildingId: null,
   activeBuildingSubTab: 'floors',
@@ -609,29 +624,620 @@ function loadState() {
       state.payments = {};
       initDemoPayments();
     }
+
+    const savedLogs = localStorage.getItem(STORAGE_KEY_ACTIVITY_LOG);
+    if (savedLogs) {
+      state.activityLog = JSON.parse(savedLogs);
+    } else {
+      state.activityLog = [];
+    }
+
     seedHistoricalDemoPayments();
     ensureCurrentMonthPayments();
+    loadGdriveConfig();
+    updateActivityBadge();
   } catch (err) {
     console.warn('Erro ao carregar dados do localStorage, usando defaults', err);
     state.buildings = JSON.parse(JSON.stringify(DEFAULT_BUILDINGS));
     state.activeBuildingId = state.buildings.length > 0 ? state.buildings[0].id : null;
     state.properties = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
     state.payments = {};
+    state.activityLog = [];
     initDemoPayments();
     ensureCurrentMonthPayments();
+    loadGdriveConfig();
+    updateActivityBadge();
   }
 }
 
 function saveBuildings() {
   localStorage.setItem(STORAGE_KEY_BUILDINGS, JSON.stringify(state.buildings));
+  triggerAutoCloudSync();
 }
 
 function saveProperties() {
   localStorage.setItem(STORAGE_KEY_PROPERTIES, JSON.stringify(state.properties));
+  triggerAutoCloudSync();
 }
 
 function savePayments() {
   localStorage.setItem(STORAGE_KEY_PAYMENTS, JSON.stringify(state.payments));
+  triggerAutoCloudSync();
+}
+
+function saveActivityLog() {
+  if (state.activityLog.length > 100) {
+    state.activityLog = state.activityLog.slice(0, 100);
+  }
+  localStorage.setItem(STORAGE_KEY_ACTIVITY_LOG, JSON.stringify(state.activityLog));
+  updateActivityBadge();
+}
+
+function logActivity({ type, title, description, entityId = null, previousSnapshot = null, currentSnapshot = null, canUndo = true }) {
+  const activity = {
+    id: `act-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+    timestamp: new Date().toISOString(),
+    type,
+    title,
+    description: description || '',
+    entityId,
+    previousSnapshot,
+    currentSnapshot,
+    canUndo
+  };
+
+  state.activityLog.unshift(activity);
+  saveActivityLog();
+  triggerAutoCloudSync();
+  return activity;
+}
+
+function updateActivityBadge() {
+  const badge = document.getElementById('badgeActivityCount');
+  if (!badge) return;
+  const count = state.activityLog.filter(a => a.canUndo).length;
+  if (count > 0) {
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.style.display = 'inline-block';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderActivityTimeline() {
+  const container = document.getElementById('activityTimelineList');
+  if (!container) return;
+
+  const filter = state.activityLogFilter || 'all';
+  let list = state.activityLog;
+
+  if (filter === 'payment') {
+    list = list.filter(a => a.type === 'payment_toggle');
+  } else if (filter === 'property') {
+    list = list.filter(a => a.type.startsWith('property_'));
+  } else if (filter === 'building') {
+    list = list.filter(a => a.type.startsWith('building_'));
+  } else if (filter === 'maint') {
+    list = list.filter(a => a.type.startsWith('maint_'));
+  }
+
+  if (list.length === 0) {
+    container.innerHTML = `
+      <div class="activity-empty-state">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 14 14"/>
+        </svg>
+        <p>Nenhuma atividade registrada neste filtro.</p>
+      </div>
+    `;
+    return;
+  }
+
+  const iconMap = {
+    payment_toggle: {
+      css: 'type-payment',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg>'
+    },
+    property_create: {
+      css: 'type-property',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+    },
+    property_update: {
+      css: 'type-property',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>'
+    },
+    property_delete: {
+      css: 'type-undo',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>'
+    },
+    building_create: {
+      css: 'type-building',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>'
+    },
+    building_update: {
+      css: 'type-building',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/></svg>'
+    },
+    maint_create: {
+      css: 'type-maint',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
+    },
+    undo: {
+      css: 'type-undo',
+      svg: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>'
+    }
+  };
+
+  container.innerHTML = list.map(item => {
+    const icon = iconMap[item.type] || iconMap.property_update;
+    const dateObj = new Date(item.timestamp);
+    const timeFormatted = `${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth() + 1).padStart(2, '0')} às ${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
+
+    return `
+      <div class="activity-item">
+        <div class="activity-item-icon ${icon.css}">
+          ${icon.svg}
+        </div>
+        <div class="activity-item-content">
+          <div class="activity-item-header">
+            <h5 class="activity-item-title">${escapeHtml(item.title)}</h5>
+            <span class="activity-item-time">${timeFormatted}</span>
+          </div>
+          <p class="activity-item-desc">${escapeHtml(item.description)}</p>
+        </div>
+        ${item.canUndo ? `
+          <div class="activity-item-actions">
+            <button class="btn-undo" onclick="undoActivity('${item.id}')" title="Reverter esta ação">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+              <span>Desfazer</span>
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function undoActivity(activityId) {
+  const act = state.activityLog.find(a => a.id === activityId);
+  if (!act || !act.canUndo) {
+    showToast('Esta ação não pode ser desfeita.', 'warning');
+    return;
+  }
+
+  try {
+    switch (act.type) {
+      case 'payment_toggle': {
+        const periodKey = act.previousSnapshot?.periodKey || getPeriodKey(state.currentDate);
+        if (!state.payments[periodKey]) state.payments[periodKey] = [];
+        const currentPayments = state.payments[periodKey];
+        const payIdx = currentPayments.findIndex(p => p.propertyId === act.entityId);
+
+        if (act.previousSnapshot?.pay) {
+          if (payIdx !== -1) {
+            currentPayments[payIdx] = { ...act.previousSnapshot.pay };
+          } else {
+            currentPayments.push({ ...act.previousSnapshot.pay });
+          }
+        } else {
+          if (payIdx !== -1) {
+            currentPayments.splice(payIdx, 1);
+          }
+        }
+        savePayments();
+        break;
+      }
+
+      case 'property_create': {
+        state.properties = state.properties.filter(p => p.id !== act.entityId);
+        saveProperties();
+        break;
+      }
+
+      case 'property_update': {
+        const idx = state.properties.findIndex(p => p.id === act.entityId);
+        if (idx !== -1 && act.previousSnapshot) {
+          state.properties[idx] = { ...act.previousSnapshot };
+          saveProperties();
+        }
+        break;
+      }
+
+      case 'property_delete': {
+        if (act.previousSnapshot) {
+          state.properties.push({ ...act.previousSnapshot });
+          saveProperties();
+        }
+        break;
+      }
+
+      case 'building_create': {
+        state.buildings = state.buildings.filter(b => b.id !== act.entityId);
+        saveBuildings();
+        break;
+      }
+
+      case 'building_update': {
+        const idx = state.buildings.findIndex(b => b.id === act.entityId);
+        if (idx !== -1 && act.previousSnapshot) {
+          state.buildings[idx] = { ...act.previousSnapshot };
+          saveBuildings();
+        }
+        break;
+      }
+
+      case 'maint_create': {
+        state.properties.forEach(p => {
+          if (p.maintenances) {
+            p.maintenances = p.maintenances.filter(m => m.id !== act.entityId);
+          }
+        });
+        state.buildings.forEach(b => {
+          if (b.maintenances) {
+            b.maintenances = b.maintenances.filter(m => m.id !== act.entityId);
+          }
+        });
+        saveProperties();
+        saveBuildings();
+        break;
+      }
+
+      default:
+        showToast('Tipo de reversão não suportado.', 'warning');
+        return;
+    }
+
+    act.canUndo = false;
+    logActivity({
+      type: 'undo',
+      title: `Ação Revertida: ${act.title}`,
+      description: `Reverteu a ação realizada em ${formatDateDisplay(act.timestamp.slice(0, 10))}`,
+      canUndo: false
+    });
+
+    saveActivityLog();
+    renderApp();
+    renderActivityTimeline();
+    showToast('Ação revertida com sucesso!', 'success');
+  } catch (err) {
+    console.error('Erro ao reverter ação:', err);
+    showToast('Não foi possível reverter esta ação.', 'danger');
+  }
+}
+
+function clearActivityLog() {
+  if (confirm('Deseja limpar todo o histórico de atividades antigo?')) {
+    state.activityLog = [];
+    saveActivityLog();
+    renderActivityTimeline();
+    showToast('Histórico de atividades limpo.', 'info');
+  }
+}
+
+/* ==========================================================
+   Google Drive Cloud Synchronization Engine
+   ========================================================== */
+
+let gdriveAutoSyncTimer = null;
+let gdriveTokenClient = null;
+
+function loadGdriveConfig() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY_GDRIVE_CONFIG);
+    if (saved) {
+      const cfg = JSON.parse(saved);
+      state.gdrive.clientId = cfg.clientId || '';
+      state.gdrive.apiKey = cfg.apiKey || '';
+      state.gdrive.folderId = cfg.folderId || null;
+      state.gdrive.fileId = cfg.fileId || null;
+      state.gdrive.lastSyncTime = cfg.lastSyncTime ? new Date(cfg.lastSyncTime) : null;
+    }
+
+    const savedToken = sessionStorage.getItem('rentflow_gdrive_token');
+    const savedExp = sessionStorage.getItem('rentflow_gdrive_token_exp');
+    if (savedToken && savedExp && Date.now() < parseInt(savedExp, 10)) {
+      state.gdrive.accessToken = savedToken;
+      state.gdrive.isConnected = true;
+    }
+  } catch (e) {
+    console.warn('Erro ao carregar configuração Google Drive', e);
+  }
+
+  updateCloudSyncUI();
+}
+
+function saveGdriveConfig() {
+  const cfg = {
+    clientId: state.gdrive.clientId,
+    apiKey: state.gdrive.apiKey,
+    folderId: state.gdrive.folderId,
+    fileId: state.gdrive.fileId,
+    lastSyncTime: state.gdrive.lastSyncTime ? state.gdrive.lastSyncTime.toISOString() : null
+  };
+  localStorage.setItem(STORAGE_KEY_GDRIVE_CONFIG, JSON.stringify(cfg));
+}
+
+function updateCloudSyncUI() {
+  const dot = document.getElementById('cloudStatusDot');
+  const text = document.getElementById('cloudStatusText');
+  const modalBadge = document.getElementById('cloudModalBadge');
+  const modalTitle = document.getElementById('cloudModalTitle');
+  const modalDesc = document.getElementById('cloudModalDesc');
+  const btnConnect = document.getElementById('btnConnectGoogleDrive');
+  const btnSyncNow = document.getElementById('btnSyncNow');
+  const btnDisconnect = document.getElementById('btnDisconnectGoogleDrive');
+  const clientIdInput = document.getElementById('gdriveClientIdInput');
+  const apiKeyInput = document.getElementById('gdriveApiKeyInput');
+
+  if (clientIdInput) clientIdInput.value = state.gdrive.clientId || '';
+  if (apiKeyInput) apiKeyInput.value = state.gdrive.apiKey || '';
+
+  if (state.gdrive.isConnected) {
+    if (dot) dot.className = state.gdrive.isSyncing ? 'cloud-status-dot syncing' : 'cloud-status-dot connected';
+    
+    let timeStr = '';
+    if (state.gdrive.lastSyncTime) {
+      const h = String(state.gdrive.lastSyncTime.getHours()).padStart(2, '0');
+      const m = String(state.gdrive.lastSyncTime.getMinutes()).padStart(2, '0');
+      timeStr = ` (${h}:${m})`;
+    }
+
+    if (text) text.textContent = state.gdrive.isSyncing ? 'Sincronizando...' : `Nuvem Ativa${timeStr}`;
+
+    if (modalBadge) {
+      modalBadge.className = 'cloud-badge connected';
+      modalBadge.textContent = 'Conectado';
+    }
+    if (modalTitle) modalTitle.textContent = 'Google Drive Conectado e Ativo';
+    if (modalDesc) {
+      modalDesc.innerHTML = `Sincronizando automaticamente na pasta <strong>RentFlow</strong> do seu Drive.${timeStr ? ` Última sincronia às ${timeStr.replace(/[()]/g, '')}.` : ''}`;
+    }
+
+    if (btnConnect) btnConnect.style.display = 'none';
+    if (btnSyncNow) btnSyncNow.style.display = 'inline-flex';
+    if (btnDisconnect) btnDisconnect.style.display = 'inline-flex';
+  } else {
+    if (dot) dot.className = 'cloud-status-dot disconnected';
+    if (text) text.textContent = 'Nuvem (Desconectado)';
+
+    if (modalBadge) {
+      modalBadge.className = 'cloud-badge disconnected';
+      modalBadge.textContent = 'Desconectado';
+    }
+    if (modalTitle) modalTitle.textContent = 'Google Drive não conectado';
+    if (modalDesc) {
+      modalDesc.innerHTML = 'Conecte sua conta Google para salvar e sincronizar o arquivo <strong>RentFlow/rentflow_data.json</strong> automaticamente.';
+    }
+
+    if (btnConnect) btnConnect.style.display = 'inline-flex';
+    if (btnSyncNow) btnSyncNow.style.display = 'none';
+    if (btnDisconnect) btnDisconnect.style.display = 'none';
+  }
+}
+
+function handleGoogleAuth() {
+  const clientId = (document.getElementById('gdriveClientIdInput')?.value || state.gdrive.clientId || '').trim();
+
+  if (!clientId) {
+    showToast('Informe o Google OAuth Client ID antes de conectar.', 'warning');
+    document.getElementById('gdriveClientIdInput')?.focus();
+    return;
+  }
+
+  state.gdrive.clientId = clientId;
+  saveGdriveConfig();
+
+  if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+    showToast('Biblioteca do Google ainda carregando. Aguarde 2 segundos...', 'info');
+    return;
+  }
+
+  try {
+    gdriveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: (tokenResponse) => {
+        if (tokenResponse && tokenResponse.access_token) {
+          state.gdrive.accessToken = tokenResponse.access_token;
+          state.gdrive.isConnected = true;
+          const expMs = Date.now() + ((tokenResponse.expires_in || 3600) * 1000);
+          sessionStorage.setItem('rentflow_gdrive_token', tokenResponse.access_token);
+          sessionStorage.setItem('rentflow_gdrive_token_exp', String(expMs));
+
+          updateCloudSyncUI();
+          showToast('Conectado ao Google Drive com sucesso!', 'success');
+          syncWithGoogleDrive('initial');
+        } else if (tokenResponse && tokenResponse.error) {
+          showToast(`Erro de login Google: ${tokenResponse.error}`, 'danger');
+        }
+      }
+    });
+
+    gdriveTokenClient.requestAccessToken({ prompt: 'consent' });
+  } catch (err) {
+    console.error('Erro ao autenticar com Google:', err);
+    showToast('Erro ao iniciar login Google. Verifique o Client ID.', 'danger');
+  }
+}
+
+function disconnectGoogleDrive() {
+  if (state.gdrive.accessToken && typeof google !== 'undefined' && google.accounts && google.accounts.oauth2) {
+    try {
+      google.accounts.oauth2.revoke(state.gdrive.accessToken, () => {});
+    } catch (e) {}
+  }
+
+  state.gdrive.accessToken = null;
+  state.gdrive.isConnected = false;
+  sessionStorage.removeItem('rentflow_gdrive_token');
+  sessionStorage.removeItem('rentflow_gdrive_token_exp');
+
+  updateCloudSyncUI();
+  showToast('Google Drive desconectado.', 'info');
+}
+
+async function findOrCreateRentFlowFolder(token) {
+  if (state.gdrive.folderId) return state.gdrive.folderId;
+
+  try {
+    const query = encodeURIComponent("name = 'RentFlow' and mimeType = 'application/vnd.google-apps.folder' and trashed = false");
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name)`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const data = await res.json();
+
+    if (data.files && data.files.length > 0) {
+      state.gdrive.folderId = data.files[0].id;
+      saveGdriveConfig();
+      return state.gdrive.folderId;
+    }
+
+    const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        name: 'RentFlow',
+        mimeType: 'application/vnd.google-apps.folder'
+      })
+    });
+    const created = await createRes.json();
+    state.gdrive.folderId = created.id;
+    saveGdriveConfig();
+    return created.id;
+  } catch (err) {
+    console.error('Erro ao buscar/criar pasta no Google Drive:', err);
+    throw err;
+  }
+}
+
+async function syncWithGoogleDrive(mode = 'auto') {
+  if (!state.gdrive.isConnected || !state.gdrive.accessToken) return;
+
+  state.gdrive.isSyncing = true;
+  updateCloudSyncUI();
+
+  try {
+    const token = state.gdrive.accessToken;
+    const folderId = await findOrCreateRentFlowFolder(token);
+
+    const fileQuery = encodeURIComponent(`name = 'rentflow_data.json' and '${folderId}' in parents and trashed = false`);
+    const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${fileQuery}&fields=files(id,name,modifiedTime)`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const searchData = await searchRes.json();
+    let fileId = searchData.files && searchData.files.length > 0 ? searchData.files[0].id : null;
+
+    if (fileId) state.gdrive.fileId = fileId;
+
+    if (mode === 'initial' && fileId) {
+      const getRes = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (getRes.ok) {
+        const cloudData = await getRes.json();
+        if (cloudData && Array.isArray(cloudData.properties) && Array.isArray(cloudData.buildings)) {
+          const cloudTime = new Date(cloudData.exportedAt || 0).getTime();
+          const localLastSync = state.gdrive.lastSyncTime ? state.gdrive.lastSyncTime.getTime() : 0;
+
+          if (cloudTime > localLastSync) {
+            state.properties = cloudData.properties;
+            state.buildings = cloudData.buildings;
+            state.payments = cloudData.payments || {};
+            if (Array.isArray(cloudData.activityLog)) {
+              state.activityLog = cloudData.activityLog;
+              saveActivityLog();
+            }
+            saveProperties();
+            saveBuildings();
+            savePayments();
+            renderApp();
+            showToast('Dados mais recentes sincronizados do Google Drive!', 'success');
+            state.gdrive.lastSyncTime = new Date();
+            state.gdrive.isSyncing = false;
+            saveGdriveConfig();
+            updateCloudSyncUI();
+            return;
+          }
+        }
+      }
+    }
+
+    const payload = {
+      version: '2.0',
+      system: 'RentFlow',
+      exportedAt: new Date().toISOString(),
+      properties: state.properties,
+      buildings: state.buildings,
+      payments: state.payments,
+      activityLog: state.activityLog
+    };
+    const content = JSON.stringify(payload, null, 2);
+
+    if (fileId) {
+      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: content
+      });
+    } else {
+      const metadata = {
+        name: 'rentflow_data.json',
+        parents: [folderId],
+        mimeType: 'application/json'
+      };
+      const boundary = '-------RentFlowBoundary12345';
+      const delimiter = `\r\n--${boundary}\r\n`;
+      const closeDelim = `\r\n--${boundary}--`;
+
+      const multipartBody = delimiter +
+        'Content-Type: application/json; charset=UTF-8\r\n\r\n' +
+        JSON.stringify(metadata) +
+        delimiter +
+        'Content-Type: application/json\r\n\r\n' +
+        content +
+        closeDelim;
+
+      const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body: multipartBody
+      });
+      const createdFile = await createRes.json();
+      state.gdrive.fileId = createdFile.id;
+    }
+
+    state.gdrive.lastSyncTime = new Date();
+    saveGdriveConfig();
+    if (mode === 'manual') {
+      showToast('Nuvem atualizada com sucesso no Google Drive!', 'success');
+    }
+  } catch (err) {
+    console.error('Erro na sincronização com Google Drive:', err);
+    if (mode === 'manual') {
+      showToast('Erro ao sincronizar com Google Drive. Verifique a conexão.', 'danger');
+    }
+  } finally {
+    state.gdrive.isSyncing = false;
+    updateCloudSyncUI();
+  }
+}
+
+function triggerAutoCloudSync() {
+  if (!state.gdrive.isConnected) return;
+  if (gdriveAutoSyncTimer) clearTimeout(gdriveAutoSyncTimer);
+  gdriveAutoSyncTimer = setTimeout(() => {
+    syncWithGoogleDrive('auto');
+  }, 1500);
 }
 
 function initDemoPayments() {
@@ -785,8 +1391,145 @@ function bindEvents() {
   document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
   document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
 
-  // Reset Data
-  document.getElementById('resetDataBtn').addEventListener('click', resetToDemoData);
+  // Data & Backup Dropdown
+  const backupDropdownBtn = document.getElementById('dataBackupDropdownBtn');
+  if (backupDropdownBtn) {
+    backupDropdownBtn.addEventListener('click', (e) => toggleDataBackupDropdown(e));
+  }
+
+  const btnExportJson = document.getElementById('btnExportJsonBackup');
+  if (btnExportJson) btnExportJson.addEventListener('click', exportJsonBackup);
+
+  const btnImportTrigger = document.getElementById('btnImportJsonBackupTrigger');
+  if (btnImportTrigger) btnImportTrigger.addEventListener('click', triggerImportJsonBackup);
+
+  const jsonFileInput = document.getElementById('jsonBackupFileInput');
+  if (jsonFileInput) jsonFileInput.addEventListener('change', handleJsonFileSelect);
+
+  const btnExportPayCsv = document.getElementById('btnExportPaymentsCsv');
+  if (btnExportPayCsv) btnExportPayCsv.addEventListener('click', exportPaymentsCsv);
+
+  const btnExportPropCsv = document.getElementById('btnExportPropertiesCsv');
+  if (btnExportPropCsv) btnExportPropCsv.addEventListener('click', exportPropertiesCsv);
+
+  const btnResetTrigger = document.getElementById('btnResetDemoTrigger');
+  if (btnResetTrigger) btnResetTrigger.addEventListener('click', openResetDemoConfirm);
+
+  // Close dropdown on click outside
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#dataBackupDropdownWrapper')) {
+      closeDataBackupDropdown();
+    }
+  });
+
+  // Confirm Action Modal
+  const closeConfirmBtn = document.getElementById('closeConfirmModalBtn');
+  if (closeConfirmBtn) closeConfirmBtn.addEventListener('click', closeConfirmModal);
+
+  const cancelConfirmBtn = document.getElementById('cancelConfirmModalBtn');
+  if (cancelConfirmBtn) cancelConfirmBtn.addEventListener('click', closeConfirmModal);
+
+  const acceptConfirmBtn = document.getElementById('acceptConfirmModalBtn');
+  if (acceptConfirmBtn) {
+    acceptConfirmBtn.addEventListener('click', () => {
+      if (typeof pendingConfirmAction === 'function') {
+        pendingConfirmAction();
+      }
+      closeConfirmModal();
+    });
+  }
+
+  // Close modals on Escape key
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeDataBackupDropdown();
+      closeConfirmModal();
+      const cloudModal = document.getElementById('cloudSettingsModal');
+      if (cloudModal) cloudModal.style.display = 'none';
+      const actModal = document.getElementById('activityLogModal');
+      if (actModal) actModal.style.display = 'none';
+    }
+  });
+
+  // Google Drive Cloud Sync Events
+  const cloudSyncBtn = document.getElementById('cloudSyncBtn');
+  if (cloudSyncBtn) {
+    cloudSyncBtn.addEventListener('click', () => {
+      updateCloudSyncUI();
+      document.getElementById('cloudSettingsModal').style.display = 'flex';
+    });
+  }
+
+  const closeCloudModalBtn = document.getElementById('closeCloudSettingsModalBtn');
+  if (closeCloudModalBtn) {
+    closeCloudModalBtn.addEventListener('click', () => {
+      document.getElementById('cloudSettingsModal').style.display = 'none';
+    });
+  }
+
+  const btnCloseCloudSettings = document.getElementById('btnCloseCloudSettings');
+  if (btnCloseCloudSettings) {
+    btnCloseCloudSettings.addEventListener('click', () => {
+      document.getElementById('cloudSettingsModal').style.display = 'none';
+    });
+  }
+
+  const btnConnectGdrive = document.getElementById('btnConnectGoogleDrive');
+  if (btnConnectGdrive) btnConnectGdrive.addEventListener('click', handleGoogleAuth);
+
+  const btnSyncNow = document.getElementById('btnSyncNow');
+  if (btnSyncNow) btnSyncNow.addEventListener('click', () => syncWithGoogleDrive('manual'));
+
+  const btnDisconnectGdrive = document.getElementById('btnDisconnectGoogleDrive');
+  if (btnDisconnectGdrive) btnDisconnectGdrive.addEventListener('click', disconnectGoogleDrive);
+
+  const btnSaveGdriveCfg = document.getElementById('btnSaveGdriveConfig');
+  if (btnSaveGdriveCfg) {
+    btnSaveGdriveCfg.addEventListener('click', () => {
+      const clientId = (document.getElementById('gdriveClientIdInput')?.value || '').trim();
+      const apiKey = (document.getElementById('gdriveApiKeyInput')?.value || '').trim();
+      state.gdrive.clientId = clientId;
+      state.gdrive.apiKey = apiKey;
+      saveGdriveConfig();
+      updateCloudSyncUI();
+      showToast('Credenciais do Google Cloud salvas!', 'success');
+    });
+  }
+
+  // Activity Log Modal Events
+  const openActivityLogBtn = document.getElementById('openActivityLogBtn');
+  if (openActivityLogBtn) {
+    openActivityLogBtn.addEventListener('click', () => {
+      renderActivityTimeline();
+      document.getElementById('activityLogModal').style.display = 'flex';
+    });
+  }
+
+  const closeActivityLogModalBtn = document.getElementById('closeActivityLogModalBtn');
+  if (closeActivityLogModalBtn) {
+    closeActivityLogModalBtn.addEventListener('click', () => {
+      document.getElementById('activityLogModal').style.display = 'none';
+    });
+  }
+
+  const btnCloseActivityLog = document.getElementById('btnCloseActivityLog');
+  if (btnCloseActivityLog) {
+    btnCloseActivityLog.addEventListener('click', () => {
+      document.getElementById('activityLogModal').style.display = 'none';
+    });
+  }
+
+  const btnClearActivityLog = document.getElementById('btnClearActivityLog');
+  if (btnClearActivityLog) btnClearActivityLog.addEventListener('click', clearActivityLog);
+
+  document.querySelectorAll('#activityLogFilter .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#activityLogFilter .seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.activityLogFilter = btn.getAttribute('data-filter');
+      renderActivityTimeline();
+    });
+  });
 
   // Property Modal Form
   document.getElementById('openAddPropertyBtn').addEventListener('click', () => openPropertyModal());
@@ -908,15 +1651,415 @@ function changeMonth(delta) {
   showToast(`Exibindo competência: ${getPeriodLabel(state.currentDate)}`, 'info');
 }
 
-function resetToDemoData() {
-  if (confirm('Deseja restaurar os prédios, andares, imóveis e manutenções de exemplo? Seus dados serão redefinidos.')) {
-    localStorage.removeItem(STORAGE_KEY_BUILDINGS);
-    localStorage.removeItem(STORAGE_KEY_PROPERTIES);
-    localStorage.removeItem(STORAGE_KEY_PAYMENTS);
-    loadState();
-    renderApp();
-    showToast('Dados de demonstração restaurados!', 'success');
+/* ==========================================================
+   Data Management: Backup, Restore & CSV/Excel Exports
+   ========================================================== */
+
+let pendingConfirmAction = null;
+
+function toggleDataBackupDropdown(e) {
+  if (e) {
+    e.stopPropagation();
+    e.preventDefault();
   }
+  const wrapper = document.getElementById('dataBackupDropdownWrapper');
+  if (wrapper) {
+    const isOpen = wrapper.classList.toggle('open');
+    const btn = document.getElementById('dataBackupDropdownBtn');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+}
+
+function closeDataBackupDropdown() {
+  const wrapper = document.getElementById('dataBackupDropdownWrapper');
+  if (wrapper) {
+    wrapper.classList.remove('open');
+    const btn = document.getElementById('dataBackupDropdownBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function openConfirmModal({
+  title = 'Confirmar Ação',
+  subtitle = 'Atenção aos dados que serão modificados',
+  message = 'Tem certeza que deseja prosseguir?',
+  statsHtml = '',
+  confirmButtonText = 'Confirmar e Aplicar',
+  isDanger = false,
+  warningNote = '',
+  onConfirm = null
+}) {
+  pendingConfirmAction = onConfirm;
+
+  document.getElementById('confirmModalTitle').textContent = title;
+  document.getElementById('confirmModalSubtitle').textContent = subtitle;
+  document.getElementById('confirmModalMessage').textContent = message;
+
+  const iconEl = document.getElementById('confirmModalIcon');
+  if (iconEl) {
+    iconEl.className = `confirm-modal-icon ${isDanger ? 'icon-red' : 'icon-amber'}`;
+  }
+
+  const statsBox = document.getElementById('confirmStatsBox');
+  if (statsBox) {
+    if (statsHtml) {
+      statsBox.innerHTML = statsHtml;
+      statsBox.style.display = 'flex';
+    } else {
+      statsBox.style.display = 'none';
+      statsBox.innerHTML = '';
+    }
+  }
+
+  const warnEl = document.getElementById('confirmWarningNote');
+  if (warnEl) {
+    const span = warnEl.querySelector('span');
+    if (span) {
+      span.textContent = warningNote || 'Dica de segurança: Faça um download de backup antes de substituir seus dados atuais.';
+    }
+  }
+
+  const acceptBtn = document.getElementById('acceptConfirmModalBtn');
+  if (acceptBtn) {
+    acceptBtn.textContent = confirmButtonText;
+    acceptBtn.className = isDanger ? 'btn btn-danger' : 'btn btn-primary';
+  }
+
+  document.getElementById('confirmActionModal').style.display = 'flex';
+}
+
+function closeConfirmModal() {
+  pendingConfirmAction = null;
+  const modal = document.getElementById('confirmActionModal');
+  if (modal) modal.style.display = 'none';
+}
+
+function exportJsonBackup() {
+  closeDataBackupDropdown();
+
+  const backupData = {
+    version: '2.0',
+    system: 'RentFlow',
+    exportedAt: new Date().toISOString(),
+    totalProperties: state.properties.length,
+    totalBuildings: state.buildings.length,
+    totalPeriods: Object.keys(state.payments).length,
+    buildings: state.buildings,
+    properties: state.properties,
+    payments: state.payments
+  };
+
+  const jsonString = JSON.stringify(backupData, null, 2);
+  const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `rentflow_backup_${dateStr}.json`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast('Backup JSON exportado com sucesso!', 'success');
+}
+
+function triggerImportJsonBackup() {
+  closeDataBackupDropdown();
+  const fileInput = document.getElementById('jsonBackupFileInput');
+  if (fileInput) {
+    fileInput.value = '';
+    fileInput.click();
+  }
+}
+
+function handleJsonFileSelect(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      if (!data || typeof data !== 'object') {
+        throw new Error('Conteúdo do arquivo não é um JSON válido.');
+      }
+
+      if (!Array.isArray(data.properties) || !Array.isArray(data.buildings) || !data.payments || typeof data.payments !== 'object') {
+        throw new Error('Estrutura de dados incompatível. O arquivo precisa conter imóveis, prédios e pagamentos.');
+      }
+
+      const propCount = data.properties.length;
+      const bldCount = data.buildings.length;
+      const periodCount = Object.keys(data.payments).length;
+      const exportDate = data.exportedAt ? new Date(data.exportedAt).toLocaleString('pt-BR') : 'Data não informada';
+
+      const statsHtml = `
+        <div class="confirm-stats-row">
+          <span class="confirm-stats-label">Data do Backup:</span>
+          <span class="confirm-stats-val">${exportDate}</span>
+        </div>
+        <div class="confirm-stats-row">
+          <span class="confirm-stats-label">Prédios / Condomínios:</span>
+          <span class="confirm-stats-val">${bldCount}</span>
+        </div>
+        <div class="confirm-stats-row">
+          <span class="confirm-stats-label">Imóveis / Unidades:</span>
+          <span class="confirm-stats-val">${propCount}</span>
+        </div>
+        <div class="confirm-stats-row">
+          <span class="confirm-stats-label">Competências Financeiras:</span>
+          <span class="confirm-stats-val">${periodCount} meses</span>
+        </div>
+      `;
+
+      openConfirmModal({
+        title: 'Restaurar Arquivo de Backup',
+        subtitle: 'Arquivo validado com sucesso! Pronto para carregar',
+        message: 'Deseja carregar este backup e substituir todos os dados atuais do RentFlow? Esta operação não pode ser desfeita.',
+        statsHtml: statsHtml,
+        confirmButtonText: 'Restaurar Dados do Backup',
+        isDanger: false,
+        warningNote: 'Atenção: Os dados atuais serão substituídos pelo conteúdo deste arquivo.',
+        onConfirm: () => {
+          state.buildings = data.buildings;
+          state.properties = data.properties;
+          state.payments = data.payments;
+          saveBuildings();
+          saveProperties();
+          savePayments();
+          renderApp();
+          showToast(`Backup restaurado! ${propCount} imóveis e ${bldCount} prédios carregados.`, 'success');
+        }
+      });
+    } catch (err) {
+      showToast(`Falha ao ler arquivo: ${err.message}`, 'danger');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function openResetDemoConfirm() {
+  closeDataBackupDropdown();
+  const propCount = state.properties.length;
+  const bldCount = state.buildings.length;
+
+  const statsHtml = `
+    <div class="confirm-stats-row">
+      <span class="confirm-stats-label">Imóveis Atuais:</span>
+      <span class="confirm-stats-val text-amber">${propCount}</span>
+    </div>
+    <div class="confirm-stats-row">
+      <span class="confirm-stats-label">Prédios Atuais:</span>
+      <span class="confirm-stats-val text-amber">${bldCount}</span>
+    </div>
+    <div class="confirm-stats-row">
+      <span class="confirm-stats-label">Novos Dados:</span>
+      <span class="confirm-stats-val">1 prédio demonstrativo com 4 quartos</span>
+    </div>
+  `;
+
+  openConfirmModal({
+    title: 'Restaurar Dados de Exemplo?',
+    subtitle: 'Atenção: Todos os dados cadastrados serão substituídos',
+    message: 'Esta ação apagará seus cadastros e histórico atuais e restaurará os dados de demonstração originais do RentFlow.',
+    statsHtml: statsHtml,
+    confirmButtonText: 'Sim, Restaurar Demonstração',
+    isDanger: true,
+    warningNote: 'Recomendação de segurança: Baixe um Backup JSON antes caso tenha dados importantes!',
+    onConfirm: () => {
+      localStorage.removeItem(STORAGE_KEY_BUILDINGS);
+      localStorage.removeItem(STORAGE_KEY_PROPERTIES);
+      localStorage.removeItem(STORAGE_KEY_PAYMENTS);
+      loadState();
+      renderApp();
+      showToast('Dados de demonstração restaurados com sucesso!', 'success');
+    }
+  });
+}
+
+function downloadCsv(content, filename) {
+  // UTF-8 BOM (\uFEFF) ensures Excel opens special characters (ç, ã, é) correctly without encoding issues
+  const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function escapeCsvCell(val) {
+  if (val === null || val === undefined) return '""';
+  const str = String(val).replace(/"/g, '""');
+  return `"${str}"`;
+}
+
+function formatCurrencyCsv(val) {
+  if (val === null || val === undefined || isNaN(val)) return '0,00';
+  return Number(val).toFixed(2).replace('.', ',');
+}
+
+function exportPaymentsCsv() {
+  closeDataBackupDropdown();
+  const year = state.annualChartYear || state.currentDate.getFullYear();
+
+  const headers = [
+    'Ano/Mês',
+    'Competência',
+    'Imóvel',
+    'Tipo Imóvel',
+    'Prédio',
+    'Andar',
+    'Morador',
+    'CPF Morador',
+    'Telefone Morador',
+    'Dia Vencimento',
+    'Aluguel Base (R$)',
+    'Condomínio (R$)',
+    'IPTU (R$)',
+    'Total Previsto (R$)',
+    'Status Cobrança',
+    'Valor Quitado (R$)',
+    'Data Quitação',
+    'UC (Energia/Água)'
+  ];
+
+  const rows = [headers.map(escapeCsvCell).join(';')];
+
+  // Loop through 12 months of the selected year
+  for (let m = 0; m < 12; m++) {
+    const periodKey = `${year}-${String(m + 1).padStart(2, '0')}`;
+    const periodDate = new Date(year, m, 1);
+    const periodLabel = `${MONTH_NAMES[m]}/${year}`;
+    const periodPayments = state.payments[periodKey] || [];
+
+    const activeProps = state.properties.filter(p => isPropertyActiveInPeriod(p, periodDate));
+
+    activeProps.forEach(prop => {
+      const bld = state.buildings.find(b => b.id === prop.buildingId);
+      const bldName = bld ? bld.name : '—';
+      const pay = periodPayments.find(p => p.propertyId === prop.id);
+
+      const rentVal = prop.rentValue || 0;
+      const condoVal = prop.condoValue || 0;
+      const iptuVal = prop.iptuValue || 0;
+      const totalDue = rentVal + condoVal + iptuVal;
+
+      const status = pay ? (pay.status.charAt(0).toUpperCase() + pay.status.slice(1)) : 'Pendente';
+      const paidAmount = pay && pay.status === 'pago' ? (pay.paidAmount || totalDue) : 0;
+      const paidDate = pay && pay.paidDate ? formatDateDisplay(pay.paidDate) : (pay && pay.status === 'pago' ? 'Quitado' : '—');
+
+      const row = [
+        periodKey,
+        periodLabel,
+        prop.title,
+        prop.type || 'Kitnet / Quarto',
+        bldName,
+        prop.floor || '—',
+        prop.tenantName || '—',
+        prop.tenantCpf || '—',
+        prop.tenantPhone || '—',
+        prop.dueDay || '—',
+        formatCurrencyCsv(rentVal),
+        formatCurrencyCsv(condoVal),
+        formatCurrencyCsv(iptuVal),
+        formatCurrencyCsv(totalDue),
+        status,
+        formatCurrencyCsv(paidAmount),
+        paidDate,
+        prop.ucNumber || '—'
+      ];
+
+      rows.push(row.map(escapeCsvCell).join(';'));
+    });
+  }
+
+  downloadCsv(rows.join('\r\n'), `rentflow_cobrancas_${year}.csv`);
+  showToast(`Relatório de Cobranças ${year} exportado em CSV com sucesso!`, 'success');
+}
+
+function exportPropertiesCsv() {
+  closeDataBackupDropdown();
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+  const headers = [
+    'Identificação / Título',
+    'Tipo Imóvel',
+    'Prédio / Condomínio',
+    'Andar',
+    'Unidade / Quarto',
+    'Endereço Completo',
+    'UC (Energia/Água)',
+    'Situação Cadastral',
+    'Aluguel Base (R$)',
+    'Condomínio (R$)',
+    'IPTU Mensal (R$)',
+    'Total Mensal (R$)',
+    'Dia Vencimento',
+    'Morador Atual',
+    'CPF Morador',
+    'RG Morador',
+    'Telefone Morador',
+    'Início Locação',
+    'Fim Locação',
+    'Nº Contrato',
+    'Garantia / Fiador',
+    'Telefone Fiador'
+  ];
+
+  const rows = [headers.map(escapeCsvCell).join(';')];
+
+  state.properties.forEach(prop => {
+    const bld = state.buildings.find(b => b.id === prop.buildingId);
+    const bldName = bld ? bld.name : 'Imóvel Avulso';
+    const rentVal = prop.rentValue || 0;
+    const condoVal = prop.condoValue || 0;
+    const iptuVal = prop.iptuValue || 0;
+    const totalVal = rentVal + condoVal + iptuVal;
+
+    const statusMap = {
+      alugado: 'Alugado',
+      disponivel: 'Disponível (Vago)',
+      manutencao: 'Em Manutenção'
+    };
+
+    const row = [
+      prop.title,
+      prop.type || 'Kitnet / Studio',
+      bldName,
+      prop.floor || '—',
+      prop.unitNumber || '—',
+      prop.address || '—',
+      prop.ucNumber || '—',
+      statusMap[prop.status] || prop.status,
+      formatCurrencyCsv(rentVal),
+      formatCurrencyCsv(condoVal),
+      formatCurrencyCsv(iptuVal),
+      formatCurrencyCsv(totalVal),
+      prop.dueDay || '—',
+      prop.tenantName || '—',
+      prop.tenantCpf || '—',
+      prop.tenantRg || '—',
+      prop.tenantPhone || '—',
+      prop.moveInDate ? formatDateDisplay(prop.moveInDate) : '—',
+      prop.moveOutDate ? formatDateDisplay(prop.moveOutDate) : '—',
+      prop.contractNumber || '—',
+      prop.guarantorName || '—',
+      prop.guarantorPhone || '—'
+    ];
+
+    rows.push(row.map(escapeCsvCell).join(';'));
+  });
+
+  downloadCsv(rows.join('\r\n'), `rentflow_imoveis_inquilinos_${dateStr}.csv`);
+  showToast('Cadastro de Imóveis & Moradores exportado em CSV com sucesso!', 'success');
 }
 
 /* ==========================================================
@@ -1905,7 +3048,15 @@ function togglePaymentStatus(propertyId) {
   let pay = currentPayments.find(p => p.propertyId === propertyId);
 
   const prop = state.properties.find(p => p.id === propertyId);
+  const propTitle = prop ? prop.title : 'Imóvel';
   const totalVal = prop ? (prop.rentValue || 0) + (prop.condoValue || 0) + (prop.iptuValue || 0) : 0;
+  const previousSnapshot = {
+    periodKey,
+    pay: pay ? { ...pay } : null
+  };
+
+  let actionTitle = '';
+  let actionDesc = '';
 
   if (!pay) {
     pay = {
@@ -1917,20 +3068,34 @@ function togglePaymentStatus(propertyId) {
       paidAmount: totalVal
     };
     currentPayments.push(pay);
+    actionTitle = `Aluguel Quitado: ${propTitle}`;
+    actionDesc = `Recebimento confirmado de ${formatCurrency(totalVal)} referente a ${getPeriodLabel(state.currentDate)}`;
     showToast('Pagamento confirmado com sucesso!', 'success');
   } else if (pay.status === 'pago') {
     pay.status = 'pendente';
     pay.paidAt = null;
     pay.paidAmount = 0;
+    actionTitle = `Aluguel Marcado como Pendente: ${propTitle}`;
+    actionDesc = `Baixa cancelada de ${formatCurrency(totalVal)} referente a ${getPeriodLabel(state.currentDate)}`;
     showToast('Status alterado para Pendente.', 'info');
   } else {
     pay.status = 'pago';
     pay.paidAt = new Date().toISOString().slice(0, 10);
     pay.paidAmount = totalVal;
+    actionTitle = `Aluguel Quitado: ${propTitle}`;
+    actionDesc = `Recebimento confirmado de ${formatCurrency(totalVal)} referente a ${getPeriodLabel(state.currentDate)}`;
     showToast('Pagamento recebido e quitado!', 'success');
   }
 
   savePayments();
+  logActivity({
+    type: 'payment_toggle',
+    title: actionTitle,
+    description: actionDesc,
+    entityId: propertyId,
+    previousSnapshot,
+    canUndo: true
+  });
   renderApp();
 }
 
@@ -2088,6 +3253,7 @@ function handlePropertyFormSubmit(e) {
     const idx = state.properties.findIndex(p => p.id === id);
     if (idx !== -1) {
       const prevMaintenances = state.properties[idx].maintenances || [];
+      const previousSnapshot = JSON.parse(JSON.stringify(state.properties[idx]));
       state.properties[idx] = {
         id, title, type, buildingId, floor, unitNumber, address, ucNumber, rentValue, condoValue, iptuValue, dueDay, status,
         tenantName, tenantPhone, tenantRg, tenantCpf, moveInDate, moveOutDate,
@@ -2095,6 +3261,14 @@ function handlePropertyFormSubmit(e) {
         guarantorName, guarantorCpf, guarantorPhone,
         maintenances: prevMaintenances
       };
+      logActivity({
+        type: 'property_update',
+        title: `Imóvel Atualizado: ${title}`,
+        description: `Dados cadastrais e valores modificados (${formatCurrency(rentValue)})`,
+        entityId: id,
+        previousSnapshot,
+        canUndo: true
+      });
       showToast('Dados cadastrais atualizados com sucesso!', 'success');
     }
   } else {
@@ -2107,6 +3281,13 @@ function handlePropertyFormSubmit(e) {
       maintenances: []
     };
     state.properties.push(newProp);
+    logActivity({
+      type: 'property_create',
+      title: `Novo Imóvel Criado: ${title}`,
+      description: `${type} com aluguel de ${formatCurrency(rentValue)}`,
+      entityId: newProp.id,
+      canUndo: true
+    });
     showToast('Novo imóvel cadastrado!', 'success');
   }
 
@@ -2130,8 +3311,17 @@ function deleteProperty(propId) {
   if (!prop) return;
 
   if (confirm(`Tem certeza que deseja remover o imóvel "${prop.title}"?`)) {
+    const previousSnapshot = JSON.parse(JSON.stringify(prop));
     state.properties = state.properties.filter(p => p.id !== propId);
     saveProperties();
+    logActivity({
+      type: 'property_delete',
+      title: `Imóvel Excluído: ${prop.title}`,
+      description: `Unidade removida com aluguel de ${formatCurrency(prop.rentValue)}`,
+      entityId: propId,
+      previousSnapshot,
+      canUndo: true
+    });
     renderApp();
     showToast('Imóvel removido.', 'info');
   }
@@ -2537,10 +3727,19 @@ function handleBuildingSubmit(e) {
   if (id) {
     const idx = state.buildings.findIndex(b => b.id === id);
     if (idx !== -1) {
+      const previousSnapshot = JSON.parse(JSON.stringify(state.buildings[idx]));
       state.buildings[idx].name = name;
       state.buildings[idx].totalFloors = totalFloors;
       state.buildings[idx].address = address;
       state.buildings[idx].description = description;
+      logActivity({
+        type: 'building_update',
+        title: `Prédio Atualizado: ${name}`,
+        description: `Informações e andares atualizados (${totalFloors} andares)`,
+        entityId: id,
+        previousSnapshot,
+        canUndo: true
+      });
       showToast('Dados do prédio atualizados com sucesso!', 'success');
     }
   } else {
@@ -2554,6 +3753,13 @@ function handleBuildingSubmit(e) {
     };
     state.buildings.push(newBld);
     state.activeBuildingId = newBld.id;
+    logActivity({
+      type: 'building_create',
+      title: `Novo Prédio Criado: ${name}`,
+      description: `Edifício com ${totalFloors} andares cadastrado`,
+      entityId: newBld.id,
+      canUndo: true
+    });
     showToast('Novo prédio cadastrado com sucesso!', 'success');
   }
 
@@ -2573,6 +3779,7 @@ function deleteCurrentBuilding() {
   if (!bld) return;
 
   if (confirm(`Tem certeza que deseja remover o prédio "${bld.name}"? Os quartos vinculados ficarão como imóveis avulsos.`)) {
+    const previousSnapshot = JSON.parse(JSON.stringify(bld));
     // Detach properties
     state.properties.forEach(p => {
       if (p.buildingId === bld.id) {
@@ -2584,6 +3791,14 @@ function deleteCurrentBuilding() {
     state.buildings = state.buildings.filter(b => b.id !== bld.id);
     state.activeBuildingId = state.buildings[0]?.id || null;
     saveBuildings();
+    logActivity({
+      type: 'building_delete',
+      title: `Prédio Excluído: ${bld.name}`,
+      description: `Edifício removido do sistema`,
+      entityId: bld.id,
+      previousSnapshot,
+      canUndo: false
+    });
     closeBuildingModal();
     renderApp();
     showToast('Prédio removido.', 'info');
@@ -2862,6 +4077,13 @@ function handleNewMaintenance(e) {
 
   prop.maintenances.push(newMaint);
   saveProperties();
+  logActivity({
+    type: 'maint_create',
+    title: `Reparo Registrado: ${prop.title}`,
+    description: `${description} - ${formatCurrency(cost)} (${responsible})`,
+    entityId: newMaint.id,
+    canUndo: true
+  });
 
   // Reset and hide form
   document.getElementById('newMaintForm').reset();
@@ -2877,9 +4099,19 @@ function deleteMaintenance(maintId) {
   const prop = state.properties.find(p => p.id === propId);
   if (!prop || !prop.maintenances) return;
 
+  const targetMaint = prop.maintenances.find(m => m.id === maintId);
   if (confirm('Deseja remover este registro de manutenção?')) {
     prop.maintenances = prop.maintenances.filter(m => m.id !== maintId);
     saveProperties();
+    if (targetMaint) {
+      logActivity({
+        type: 'maint_delete',
+        title: `Reparo Removido: ${prop.title}`,
+        description: `${targetMaint.description} - ${formatCurrency(targetMaint.cost)}`,
+        entityId: maintId,
+        canUndo: false
+      });
+    }
     renderMaintenanceList(prop);
     renderProperties();
     showToast('Registro de manutenção removido.', 'info');

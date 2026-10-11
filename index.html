@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- Google Drive & Identity Services SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://apis.google.com/js/api.js" async defer></script>
 </head>
 <body>
   <div class="app-layout">
@@ -113,10 +116,118 @@
         </div>
 
         <div class="header-actions">
-          <button class="btn btn-secondary btn-sm" id="resetDataBtn" title="Restaurar dados de demonstração">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Restaurar Demo</span>
+          <!-- Google Drive Sync Status Button -->
+          <button class="btn btn-secondary btn-sm cloud-sync-btn" id="cloudSyncBtn" type="button" title="Configurar e Sincronizar Google Drive">
+            <span class="cloud-status-dot disconnected" id="cloudStatusDot"></span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+            <span id="cloudStatusText">Nuvem</span>
           </button>
+
+          <!-- Activity Log Button -->
+          <button class="btn btn-secondary btn-sm" id="openActivityLogBtn" type="button" title="Ver Histórico de Atividades e Reversões">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 14 14"/>
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            </svg>
+            <span>Histórico</span>
+            <span class="badge-counter" id="badgeActivityCount" style="display: none;">0</span>
+          </button>
+
+          <!-- Dropdown: Dados & Backup -->
+          <div class="dropdown-wrapper" id="dataBackupDropdownWrapper">
+            <button class="btn btn-secondary btn-sm" id="dataBackupDropdownBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Gerenciar Dados e Backups">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Dados & Backup</span>
+              <svg class="dropdown-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="m6 9 6 6 6-6"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu dropdown-menu-right" id="dataBackupMenu">
+              <div class="dropdown-group-title">Segurança de Dados</div>
+              <button class="dropdown-item" id="btnExportJsonBackup" type="button">
+                <div class="dropdown-item-icon icon-blue">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                </div>
+                <div class="dropdown-item-content">
+                  <span class="dropdown-item-title">Baixar Backup Completo (.json)</span>
+                  <span class="dropdown-item-desc">Salvar todos os imóveis, prédios e pagamentos</span>
+                </div>
+              </button>
+              <button class="dropdown-item" id="btnImportJsonBackupTrigger" type="button">
+                <div class="dropdown-item-icon icon-green">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                </div>
+                <div class="dropdown-item-content">
+                  <span class="dropdown-item-title">Restaurar Arquivo de Backup</span>
+                  <span class="dropdown-item-desc">Carregar backup .json com validação prévia</span>
+                </div>
+              </button>
+              
+              <div class="dropdown-divider"></div>
+              
+              <div class="dropdown-group-title">Exportar Planilhas (Excel / CSV)</div>
+              <button class="dropdown-item" id="btnExportPaymentsCsv" type="button">
+                <div class="dropdown-item-icon icon-amber">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                  </svg>
+                </div>
+                <div class="dropdown-item-content">
+                  <span class="dropdown-item-title">Cobranças & Pagamentos do Ano</span>
+                  <span class="dropdown-item-desc">Ideal para IRPF (Carnê-Leão) e balanço financeiro</span>
+                </div>
+              </button>
+              <button class="dropdown-item" id="btnExportPropertiesCsv" type="button">
+                <div class="dropdown-item-icon icon-purple">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+                    <line x1="3" y1="9" x2="21" y2="9"/>
+                    <line x1="9" y1="21" x2="9" y2="9"/>
+                  </svg>
+                </div>
+                <div class="dropdown-item-content">
+                  <span class="dropdown-item-title">Cadastro de Imóveis & Moradores</span>
+                  <span class="dropdown-item-desc">Unidades, telefones, contratos, UCs e valores</span>
+                </div>
+              </button>
+
+              <div class="dropdown-divider"></div>
+
+              <button class="dropdown-item dropdown-item-danger" id="btnResetDemoTrigger" type="button">
+                <div class="dropdown-item-icon icon-red">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                  </svg>
+                </div>
+                <div class="dropdown-item-content">
+                  <span class="dropdown-item-title">Restaurar Dados de Exemplo</span>
+                  <span class="dropdown-item-desc">Recarrega os prédios e quartos da demonstração</span>
+                </div>
+              </button>
+            </div>
+            <!-- Input oculto para carregar JSON -->
+            <input type="file" id="jsonBackupFileInput" accept=".json,application/json" style="display: none;">
+          </div>
+
           <button class="btn btn-primary" id="openAddPropertyBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
             <span>Novo Imóvel</span>
@@ -1248,6 +1359,194 @@
           <button type="submit" class="btn btn-primary">Gerar Quartos Agora</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM ACTION & RESTORE VALIDATION ==================== -->
+  <div class="modal-overlay" id="confirmActionModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <div class="confirm-modal-header-wrapper">
+          <div class="confirm-modal-icon icon-amber" id="confirmModalIcon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title" id="confirmModalTitle">Confirmar Ação</h3>
+            <p class="modal-subtitle" id="confirmModalSubtitle">Atenção aos dados que serão modificados</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeConfirmModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body confirm-modal-body">
+        <p class="confirm-modal-message" id="confirmModalMessage">Você tem certeza que deseja prosseguir com esta ação?</p>
+        
+        <div class="confirm-stats-box" id="confirmStatsBox" style="display: none;">
+          <!-- Informações detalhadas do backup importado -->
+        </div>
+
+        <div class="confirm-warning-note" id="confirmWarningNote">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span>Dica de segurança: Faça um download de backup antes de substituir seus dados atuais.</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelConfirmModalBtn">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="acceptConfirmModalBtn">Confirmar e Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GOOGLE DRIVE CLOUD SYNC ==================== -->
+  <div class="modal-overlay" id="cloudSettingsModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="confirm-modal-header-wrapper">
+          <div class="confirm-modal-icon icon-blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title">Sincronização em Nuvem (Google Drive)</h3>
+            <p class="modal-subtitle">Acesse e sincronize seus aluguéis de qualquer computador ou celular com segurança</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeCloudSettingsModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 24px;">
+        <!-- Status Card -->
+        <div class="cloud-status-card" id="cloudStatusCard">
+          <div class="cloud-status-info">
+            <span class="cloud-badge disconnected" id="cloudModalBadge">Desconectado</span>
+            <h4 class="cloud-status-title" id="cloudModalTitle">Google Drive não conectado</h4>
+            <p class="cloud-status-desc" id="cloudModalDesc">Conecte sua conta Google para salvar e sincronizar o arquivo <strong>RentFlow/rentflow_data.json</strong> automaticamente.</p>
+          </div>
+          <div class="cloud-status-actions" id="cloudStatusActions">
+            <button type="button" class="btn btn-primary" id="btnConnectGoogleDrive">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+              </svg>
+              <span>Conectar Conta Google</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="btnSyncNow" style="display: none;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/>
+              </svg>
+              <span>Sincronizar Agora</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDisconnectGoogleDrive" style="display: none; color: #f87171;">
+              Desconectar
+            </button>
+          </div>
+        </div>
+
+        <!-- Google OAuth Credentials Configuration -->
+        <div class="card" style="margin-top: 18px; padding: 20px;">
+          <h5 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Configuração do Google Cloud (Client ID)</h5>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px;">
+            Para segurança total, o RentFlow conecta diretamente no seu próprio projeto Google Cloud sem intermediários.
+          </p>
+
+          <div class="form-group">
+            <label for="gdriveClientIdInput">Google OAuth Client ID *</label>
+            <input type="text" id="gdriveClientIdInput" placeholder="Ex: 123456789-abcdef.apps.googleusercontent.com">
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label for="gdriveApiKeyInput">Google API Key (Opcional)</label>
+            <input type="text" id="gdriveApiKeyInput" placeholder="Ex: AIzaSyD...">
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; margin-top: 14px; gap: 8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSaveGdriveConfig">Salvar Credenciais</button>
+          </div>
+
+          <!-- Guia Rápido Passo a Passo -->
+          <div class="accordion-guide" style="margin-top: 16px;">
+            <details>
+              <summary style="font-size: 0.82rem; font-weight: 600; color: #818cf8; cursor: pointer; user-select: none;">
+                📖 Como obter seu Client ID gratuito no Google Cloud (3 minutos)
+              </summary>
+              <div class="guide-steps" style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.6; margin-top: 10px; padding: 12px 16px; background: var(--bg-subtle); border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);">
+                <ol style="padding-left: 18px; margin: 0;">
+                  <li>Acesse o <a href="https://console.cloud.google.com" target="_blank" style="color: #a5b4fc; text-decoration: underline;">Google Cloud Console</a> e crie um projeto gratuito (ex: <em>RentFlow</em>).</li>
+                  <li>Em <strong>APIs e Serviços &gt; Biblioteca</strong>, pesquise e ative a <strong>Google Drive API</strong>.</li>
+                  <li>Em <strong>Tela de consentimento OAuth</strong>, selecione <em>Externo</em>, preencha o nome do app e seu email.</li>
+                  <li>Em <strong>Credenciais &gt; Criar Credenciais &gt; ID do cliente OAuth</strong>, escolha tipo <em>Aplicativo da Web</em>.</li>
+                  <li>Em <em>Origens JavaScript autorizadas</em>, adicione o endereço de onde você acessa o RentFlow (ex: seu domínio no Vercel/GitHub Pages, ou <code>http://localhost:3000</code>).</li>
+                  <li>Copie o <strong>ID do cliente</strong> e cole no campo acima!</li>
+                </ol>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCloseCloudSettings">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ACTIVITY LOG & AUDIT (UNDO) ==================== -->
+  <div class="modal-overlay" id="activityLogModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg">
+      <div class="modal-header">
+        <div class="confirm-modal-header-wrapper">
+          <div class="confirm-modal-icon icon-purple">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 14 14"/>
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="modal-title">Histórico de Atividades & Auditoria</h3>
+            <p class="modal-subtitle">Registro cronológico de todas as modificações com opção de reversão (Desfazer)</p>
+          </div>
+        </div>
+        <button class="modal-close" id="closeActivityLogModalBtn">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 24px;">
+        <div class="section-toolbar" style="margin-bottom: 16px; padding: 0;">
+          <div class="filter-group">
+            <label class="filter-label">Filtrar por:</label>
+            <div class="segmented-control" id="activityLogFilter">
+              <button class="seg-btn active" data-filter="all">Todas</button>
+              <button class="seg-btn" data-filter="payment">Cobranças</button>
+              <button class="seg-btn" data-filter="property">Imóveis</button>
+              <button class="seg-btn" data-filter="building">Prédios</button>
+              <button class="seg-btn" data-filter="maint">Manutenções</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="activity-timeline-container" id="activityTimelineList">
+          <!-- Injetado dinamicamente -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnClearActivityLog" style="color: #f87171; margin-right: auto;">
+          Limpar Histórico Antigo
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnCloseActivityLog">Fechar</button>
+      </div>
     </div>
   </div>
 
