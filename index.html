@@ -729,8 +729,32 @@
                   </div>
                   <div class="form-row">
                     <div class="form-group flex-2">
-                      <label for="bldMaintDoc">Comprovante / Nota Fiscal / Orçamento (Opcional)</label>
-                      <input type="text" id="bldMaintDoc" placeholder="Ex: C:\recibos\recibo_caixa_dagua.pdf">
+                      <label>Comprovante / Nota Fiscal / Orçamento (Opcional)</label>
+                      <input type="hidden" id="bldMaintDoc" value="">
+                      <input type="file" id="bldMaintDocFileInput" accept="application/pdf,image/*" style="display:none;" onchange="handleDocFileSelect(this, 'bldMaintDoc', 'bldMaintFileBadge', 'bldMaintUploadBtn')">
+                      <div class="file-upload-wrapper">
+                        <button type="button" class="btn btn-secondary btn-sm file-upload-btn" id="bldMaintUploadBtn" onclick="document.getElementById('bldMaintDocFileInput').click()">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                          <span>Anexar Nota / Recibo / Foto</span>
+                        </button>
+                        <div class="file-selected-badge" id="bldMaintFileBadge" style="display:none;">
+                          <div class="file-badge-main">
+                            <span class="file-badge-icon" id="bldMaintFileBadgeIcon">🧾</span>
+                            <div class="file-badge-info">
+                              <span class="file-badge-name" id="bldMaintFileBadgeName">recibo.pdf</span>
+                              <span class="file-badge-size" id="bldMaintFileBadgeSize">0 KB</span>
+                            </div>
+                          </div>
+                          <div class="file-badge-actions">
+                            <button type="button" class="btn-icon-subtle" title="Visualizar" onclick="previewDocAttachmentDraft('bldMaintDoc', 'Comprovante Predial')">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                            <button type="button" class="btn-icon-subtle text-red" title="Remover" onclick="removeDocAttachment('bldMaintDoc', 'bldMaintFileBadge', 'bldMaintUploadBtn', 'bldMaintDocFileInput')">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                     <div class="form-group flex-1" style="justify-content: flex-end;">
                       <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção Predial</button>
@@ -897,8 +921,33 @@
               <input type="text" id="propContractNumber" placeholder="Ex: CTR-2026/04">
             </div>
             <div class="form-group flex-1">
-              <label for="propContractDoc">Arquivo do Contrato (PDF / Imagem ou Caminho)</label>
-              <input type="text" id="propContractDoc" placeholder="Ex: C:\documentos\contrato_marcos.pdf">
+              <label>Anexo do Contrato (PDF ou Imagem)</label>
+              <input type="hidden" id="propContractDoc" value="">
+              <input type="file" id="propContractDocFileInput" accept="application/pdf,image/*" style="display:none;" onchange="handleDocFileSelect(this, 'propContractDoc', 'contractFileBadge', 'contractUploadBtn')">
+              
+              <div class="file-upload-wrapper">
+                <button type="button" class="btn btn-secondary btn-sm file-upload-btn" id="contractUploadBtn" onclick="document.getElementById('propContractDocFileInput').click()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Anexar Contrato (PDF / Foto)</span>
+                </button>
+                <div class="file-selected-badge" id="contractFileBadge" style="display:none;">
+                  <div class="file-badge-main">
+                    <span class="file-badge-icon" id="contractFileBadgeIcon">📄</span>
+                    <div class="file-badge-info">
+                      <span class="file-badge-name" id="contractFileBadgeName">contrato.pdf</span>
+                      <span class="file-badge-size" id="contractFileBadgeSize">0 KB</span>
+                    </div>
+                  </div>
+                  <div class="file-badge-actions">
+                    <button type="button" class="btn-icon-subtle" title="Visualizar" onclick="previewDocAttachmentDraft('propContractDoc', 'Contrato de Locação')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button type="button" class="btn-icon-subtle text-red" title="Remover" onclick="removeDocAttachment('propContractDoc', 'contractFileBadge', 'contractUploadBtn', 'propContractDocFileInput')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -908,8 +957,33 @@
               <input type="text" id="propIncomeProof" placeholder="Ex: Holerite 3x o valor (Aprovado)">
             </div>
             <div class="form-group flex-1">
-              <label for="propIncomeProofDoc">Arquivo do Comprovante (PDF / Imagem ou Caminho)</label>
-              <input type="text" id="propIncomeProofDoc" placeholder="Ex: C:\documentos\holerite_marcos.pdf">
+              <label>Anexo do Comprovante (PDF ou Foto)</label>
+              <input type="hidden" id="propIncomeProofDoc" value="">
+              <input type="file" id="propIncomeProofDocFileInput" accept="application/pdf,image/*" style="display:none;" onchange="handleDocFileSelect(this, 'propIncomeProofDoc', 'incomeFileBadge', 'incomeUploadBtn')">
+              
+              <div class="file-upload-wrapper">
+                <button type="button" class="btn btn-secondary btn-sm file-upload-btn" id="incomeUploadBtn" onclick="document.getElementById('propIncomeProofDocFileInput').click()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span>Anexar Comprovante (PDF / Foto)</span>
+                </button>
+                <div class="file-selected-badge" id="incomeFileBadge" style="display:none;">
+                  <div class="file-badge-main">
+                    <span class="file-badge-icon" id="incomeFileBadgeIcon">📑</span>
+                    <div class="file-badge-info">
+                      <span class="file-badge-name" id="incomeFileBadgeName">comprovante.pdf</span>
+                      <span class="file-badge-size" id="incomeFileBadgeSize">0 KB</span>
+                    </div>
+                  </div>
+                  <div class="file-badge-actions">
+                    <button type="button" class="btn-icon-subtle" title="Visualizar" onclick="previewDocAttachmentDraft('propIncomeProofDoc', 'Comprovante de Renda')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button type="button" class="btn-icon-subtle text-red" title="Remover" onclick="removeDocAttachment('propIncomeProofDoc', 'incomeFileBadge', 'incomeUploadBtn', 'propIncomeProofDocFileInput')">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1118,8 +1192,32 @@
             </div>
             <div class="form-row">
               <div class="form-group flex-2">
-                <label for="maintDoc">Comprovante / Nota / Foto (Opcional)</label>
-                <input type="text" id="maintDoc" placeholder="Ex: C:\recibos\nota_encanador.pdf">
+                <label>Comprovante / Nota Fiscal / Foto (Opcional)</label>
+                <input type="hidden" id="maintDoc" value="">
+                <input type="file" id="maintDocFileInput" accept="application/pdf,image/*" style="display:none;" onchange="handleDocFileSelect(this, 'maintDoc', 'maintFileBadge', 'maintUploadBtn')">
+                <div class="file-upload-wrapper">
+                  <button type="button" class="btn btn-secondary btn-sm file-upload-btn" id="maintUploadBtn" onclick="document.getElementById('maintDocFileInput').click()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>Anexar Recibo / Foto / Nota</span>
+                  </button>
+                  <div class="file-selected-badge" id="maintFileBadge" style="display:none;">
+                    <div class="file-badge-main">
+                      <span class="file-badge-icon" id="maintFileBadgeIcon">🧾</span>
+                      <div class="file-badge-info">
+                        <span class="file-badge-name" id="maintFileBadgeName">recibo.pdf</span>
+                        <span class="file-badge-size" id="maintFileBadgeSize">0 KB</span>
+                      </div>
+                    </div>
+                    <div class="file-badge-actions">
+                      <button type="button" class="btn-icon-subtle" title="Visualizar" onclick="previewDocAttachmentDraft('maintDoc', 'Comprovante de Reparo')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      </button>
+                      <button type="button" class="btn-icon-subtle text-red" title="Remover" onclick="removeDocAttachment('maintDoc', 'maintFileBadge', 'maintUploadBtn', 'maintDocFileInput')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="form-group flex-1" style="justify-content: flex-end;">
                 <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção</button>
@@ -1144,23 +1242,40 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: DOCUMENT PREVIEW ==================== -->
+  <!-- ==================== MODAL: DOCUMENT PREVIEW (INTEGRATED VIEWER) ==================== -->
   <div class="modal-overlay" id="docPreviewModal" style="display: none;">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-xl doc-preview-dialog">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="docPreviewTitle">Visualizador de Documento</h3>
           <p class="modal-subtitle" id="docPreviewSub">Arquivo vinculado ao cadastro</p>
         </div>
-        <button class="modal-close" onclick="closeDocPreview()">&times;</button>
-      </div>
-      <div class="modal-form">
-        <div class="doc-viewer-card" id="docViewerContent">
-          <!-- Document display or direct link -->
+        <div class="modal-header-actions" style="display: flex; align-items: center; gap: 8px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="docPreviewDownloadBtn" style="display: none;" title="Baixar Arquivo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Baixar</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="docPreviewPrintBtn" style="display: none;" title="Imprimir Documento">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            <span>Imprimir</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="docPreviewNewTabBtn" style="display: none;" title="Abrir em Nova Aba">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>Nova Aba</span>
+          </button>
+          <button type="button" class="modal-close" onclick="closeDocPreview()" title="Fechar">&times;</button>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeDocPreview()">Fechar</button>
+      <div class="modal-form doc-preview-modal-body">
+        <div id="docViewerContent" class="doc-viewer-content-area">
+          <!-- Dynamic: PDF iframe, Image viewer, Legacy path warning, or empty -->
+        </div>
+      </div>
+      <div class="modal-footer" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; align-items: center; gap: 6px;" id="docViewerFooterMeta">
+          <!-- Size and mime type -->
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="closeDocPreview()">Fechar</button>
       </div>
     </div>
   </div>

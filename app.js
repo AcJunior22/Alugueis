@@ -3175,6 +3175,8 @@ function openPropertyModal(propId = null) {
     document.getElementById('propContractDoc').value = prop.contractDoc || '';
     document.getElementById('propIncomeProof').value = prop.incomeProof || '';
     document.getElementById('propIncomeProofDoc').value = prop.incomeProofDoc || '';
+    updateDocBadge('propContractDoc', 'contractFileBadge', 'contractUploadBtn');
+    updateDocBadge('propIncomeProofDoc', 'incomeFileBadge', 'incomeUploadBtn');
 
     // Guarantor info
     document.getElementById('propGuarantorName').value = prop.guarantorName || '';
@@ -3186,6 +3188,12 @@ function openPropertyModal(propId = null) {
     titleElem.textContent = 'Cadastrar Novo Imóvel';
     document.getElementById('propDueDay').value = 10;
     document.getElementById('tenantSection').style.display = 'block';
+    document.getElementById('propContractDoc').value = '';
+    document.getElementById('propIncomeProofDoc').value = '';
+    const f1 = document.getElementById('propContractDocFileInput'); if (f1) f1.value = '';
+    const f2 = document.getElementById('propIncomeProofDocFileInput'); if (f2) f2.value = '';
+    updateDocBadge('propContractDoc', 'contractFileBadge', 'contractUploadBtn');
+    updateDocBadge('propIncomeProofDoc', 'incomeFileBadge', 'incomeUploadBtn');
   }
 
   modal.style.display = 'flex';
@@ -3193,6 +3201,8 @@ function openPropertyModal(propId = null) {
 
 function closePropertyModal() {
   document.getElementById('propertyModal').style.display = 'none';
+  const f1 = document.getElementById('propContractDocFileInput'); if (f1) f1.value = '';
+  const f2 = document.getElementById('propIncomeProofDocFileInput'); if (f2) f2.value = '';
 }
 
 function handlePropBuildingSelect(bldId) {
@@ -3615,7 +3625,7 @@ function renderBuildingMaintenances(currentBld) {
           <div class="maint-meta">
             Responsável: <strong>${escapeHtml(m.responsible || 'Proprietário')}</strong> • 
             Status: <span class="badge ${m.status === 'Concluído' ? 'badge-success' : 'badge-warning'}" style="padding: 1px 6px; font-size: 0.65rem;">${escapeHtml(m.status || 'Concluído')}</span>
-            ${m.doc ? ` • <button class="text-link" onclick="openCustomDocPreview('Comprovante de Reparo Predial', '${escapeHtml(m.doc)}')">Ver Anexo</button>` : ''}
+            ${m.doc ? ` • <button class="text-link" onclick="openBuildingMaintDocPreview('${m.id}')">Ver Anexo</button>` : ''}
           </div>
         </div>
       </div>
@@ -3635,6 +3645,9 @@ function toggleNewBuildingMaintForm() {
   panel.style.display = isHidden ? 'block' : 'none';
   if (isHidden) {
     document.getElementById('bldMaintDate').value = state.currentDate.toISOString().slice(0, 10);
+    document.getElementById('bldMaintDoc').value = '';
+    const bldF = document.getElementById('bldMaintDocFileInput'); if (bldF) bldF.value = '';
+    updateDocBadge('bldMaintDoc', 'bldMaintFileBadge', 'bldMaintUploadBtn');
   }
 }
 
@@ -3666,6 +3679,9 @@ function handleNewBuildingMaintenance(e) {
   saveBuildings();
 
   document.getElementById('newBuildingMaintForm').reset();
+  document.getElementById('bldMaintDoc').value = '';
+  const bldF = document.getElementById('bldMaintDocFileInput'); if (bldF) bldF.value = '';
+  updateDocBadge('bldMaintDoc', 'bldMaintFileBadge', 'bldMaintUploadBtn');
   document.getElementById('newBuildingMaintPanel').style.display = 'none';
 
   renderBuildings();
@@ -3954,13 +3970,15 @@ function openPropertyDetails(propId) {
   document.getElementById('dGuarantorCpf').textContent = prop.guarantorCpf || '—';
   document.getElementById('dGuarantorPhone').textContent = formatPhone(prop.guarantorPhone);
 
+  const parsedContract = parseAttachment(prop.contractDoc);
   document.getElementById('dContractRef').textContent = prop.contractNumber 
-    ? `Nº ${prop.contractNumber}` 
-    : (prop.contractDoc ? 'Arquivo anexado' : 'Nenhum contrato vinculado');
+    ? `Nº ${prop.contractNumber}${parsedContract ? ` (${parsedContract.name})` : ''}` 
+    : (parsedContract ? `Anexo: ${parsedContract.name}` : 'Nenhum contrato vinculado');
 
+  const parsedIncome = parseAttachment(prop.incomeProofDoc);
   document.getElementById('dIncomeProofRef').textContent = prop.incomeProof 
-    ? prop.incomeProof 
-    : (prop.incomeProofDoc ? 'Arquivo anexado' : 'Nenhum comprovante vinculado');
+    ? `${prop.incomeProof}${parsedIncome ? ` (${parsedIncome.name})` : ''}` 
+    : (parsedIncome ? `Anexo: ${parsedIncome.name}` : 'Nenhum comprovante vinculado');
 
   // Populate Tab 2: Manutenções
   renderMaintenanceList(prop);
@@ -4025,7 +4043,7 @@ function renderMaintenanceList(prop) {
           <div class="maint-meta">
             Pago por: <strong>${escapeHtml(m.responsible || 'Proprietário')}</strong> • 
             Status: <span class="badge ${m.status === 'Concluído' ? 'badge-success' : 'badge-warning'}" style="padding: 1px 6px; font-size: 0.65rem;">${escapeHtml(m.status || 'Concluído')}</span>
-            ${m.doc ? ` • <button class="text-link" onclick="openCustomDocPreview('Comprovante de Reparo', '${escapeHtml(m.doc)}')">Ver Anexo</button>` : ''}
+            ${m.doc ? ` • <button class="text-link" onclick="openUnitMaintDocPreview('${m.id}')">Ver Anexo</button>` : ''}
           </div>
         </div>
       </div>
@@ -4047,6 +4065,9 @@ function toggleNewMaintForm() {
   if (isHidden) {
     // Set default date to today
     document.getElementById('maintDate').value = state.currentDate.toISOString().slice(0, 10);
+    document.getElementById('maintDoc').value = '';
+    const maintF = document.getElementById('maintDocFileInput'); if (maintF) maintF.value = '';
+    updateDocBadge('maintDoc', 'maintFileBadge', 'maintUploadBtn');
   }
 }
 
@@ -4087,6 +4108,9 @@ function handleNewMaintenance(e) {
 
   // Reset and hide form
   document.getElementById('newMaintForm').reset();
+  document.getElementById('maintDoc').value = '';
+  const maintF = document.getElementById('maintDocFileInput'); if (maintF) maintF.value = '';
+  updateDocBadge('maintDoc', 'maintFileBadge', 'maintUploadBtn');
   document.getElementById('newMaintPanel').style.display = 'none';
 
   renderMaintenanceList(prop);
@@ -4119,8 +4143,217 @@ function deleteMaintenance(maintId) {
 }
 
 /* ==========================================================
-   Modals: Document Viewer & Previews
+   Modals: Document Viewer & Real File Upload System (PDF / Imagens)
    ========================================================== */
+
+function parseAttachment(docValue) {
+  if (!docValue) return null;
+  if (typeof docValue === 'object' && docValue.data) {
+    return {
+      name: docValue.name || 'documento',
+      type: docValue.type || 'application/octet-stream',
+      size: docValue.size || 0,
+      dataUrl: docValue.data,
+      isData: true
+    };
+  }
+  if (typeof docValue === 'string') {
+    const trimmed = docValue.trim();
+    if (!trimmed) return null;
+    if (trimmed.startsWith('{') && trimmed.includes('"data"')) {
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && obj.data) {
+          return {
+            name: obj.name || 'documento',
+            type: obj.type || 'application/octet-stream',
+            size: obj.size || 0,
+            dataUrl: obj.data,
+            isData: true
+          };
+        }
+      } catch (e) {}
+    }
+    if (trimmed.startsWith('data:')) {
+      const match = trimmed.match(/^data:([^;]+);base64,/);
+      const mime = match ? match[1] : 'application/octet-stream';
+      const isPdf = mime.includes('pdf');
+      const isImg = mime.startsWith('image/');
+      return {
+        name: isPdf ? 'documento.pdf' : (isImg ? 'imagem.png' : 'arquivo'),
+        type: mime,
+        size: Math.round(trimmed.length * 0.75),
+        dataUrl: trimmed,
+        isData: true
+      };
+    }
+    // Legacy file path string (e.g. C:\alugueis\docs\...)
+    const name = trimmed.split('\\').pop().split('/').pop() || trimmed;
+    return {
+      name,
+      path: trimmed,
+      isLegacyPath: true,
+      isData: false
+    };
+  }
+  return null;
+}
+
+function formatFileSize(bytes) {
+  if (!bytes || bytes <= 0) return '0 KB';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function handleDocFileSelect(fileInput, hiddenInputId, badgeId, uploadBtnId) {
+  if (!fileInput.files || !fileInput.files[0]) return;
+  const file = fileInput.files[0];
+
+  // Limit to 4MB for localStorage safety
+  if (file.size > 4 * 1024 * 1024) {
+    showToast('O arquivo excede o limite de 4 MB para armazenamento local.', 'warning');
+    fileInput.value = '';
+    return;
+  }
+
+  // If image is larger than 700KB, optimize with canvas
+  if (file.type.startsWith('image/') && file.size > 700 * 1024) {
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          const maxDim = 1600;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const payload = JSON.stringify({
+            name: file.name.replace(/\.[^/.]+$/, '.jpg'),
+            type: 'image/jpeg',
+            size: Math.round(compressedDataUrl.length * 0.75),
+            data: compressedDataUrl
+          });
+          const hiddenInput = document.getElementById(hiddenInputId);
+          if (hiddenInput) hiddenInput.value = payload;
+          updateDocBadge(hiddenInputId, badgeId, uploadBtnId);
+          showToast(`Imagem "${file.name}" anexada e otimizada!`, 'success');
+        } catch (err) {
+          storeRawFile(file, reader.result, hiddenInputId, badgeId, uploadBtnId);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  // Standard reader for PDF and smaller images
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    storeRawFile(file, e.target.result, hiddenInputId, badgeId, uploadBtnId);
+  };
+  reader.readAsDataURL(file);
+}
+
+function storeRawFile(file, dataUrl, hiddenInputId, badgeId, uploadBtnId) {
+  const payload = JSON.stringify({
+    name: file.name,
+    type: file.type || 'application/octet-stream',
+    size: file.size,
+    data: dataUrl
+  });
+  const hiddenInput = document.getElementById(hiddenInputId);
+  if (hiddenInput) hiddenInput.value = payload;
+  updateDocBadge(hiddenInputId, badgeId, uploadBtnId);
+  showToast(`Arquivo "${file.name}" anexado com sucesso!`, 'success');
+}
+
+function updateDocBadge(hiddenInputId, badgeId, uploadBtnId) {
+  const hiddenInput = document.getElementById(hiddenInputId);
+  const badge = document.getElementById(badgeId);
+  const uploadBtn = document.getElementById(uploadBtnId);
+  if (!badge) return;
+
+  const rawVal = hiddenInput ? hiddenInput.value : '';
+  const parsed = parseAttachment(rawVal);
+
+  if (!parsed) {
+    badge.style.display = 'none';
+    if (uploadBtn) uploadBtn.style.display = 'inline-flex';
+    return;
+  }
+
+  if (uploadBtn) uploadBtn.style.display = 'none';
+  badge.style.display = 'flex';
+
+  const nameEl = document.getElementById(`${badgeId}Name`);
+  const sizeEl = document.getElementById(`${badgeId}Size`);
+  const iconEl = document.getElementById(`${badgeId}Icon`);
+
+  if (nameEl) nameEl.textContent = parsed.name;
+  if (sizeEl) {
+    if (parsed.isData) {
+      sizeEl.textContent = `${formatFileSize(parsed.size)} • ${parsed.type.includes('pdf') ? 'PDF' : 'Imagem'}`;
+    } else {
+      sizeEl.textContent = 'Caminho local salvo';
+    }
+  }
+  if (iconEl) {
+    if (parsed.isData) {
+      iconEl.textContent = parsed.type.includes('pdf') ? '📄' : '🖼️';
+    } else {
+      iconEl.textContent = '📁';
+    }
+  }
+}
+
+function removeDocAttachment(hiddenInputId, badgeId, uploadBtnId, fileInputId) {
+  const hiddenInput = document.getElementById(hiddenInputId);
+  if (hiddenInput) hiddenInput.value = '';
+  if (fileInputId) {
+    const fileInput = document.getElementById(fileInputId);
+    if (fileInput) fileInput.value = '';
+  }
+  updateDocBadge(hiddenInputId, badgeId, uploadBtnId);
+  showToast('Anexo removido do formulário.', 'info');
+}
+
+function previewDocAttachmentDraft(hiddenInputId, title) {
+  const hiddenInput = document.getElementById(hiddenInputId);
+  const rawVal = hiddenInput ? hiddenInput.value : '';
+  openCustomDocPreview(title, rawVal, 'Prévia do anexo selecionado');
+}
+
+function openBuildingMaintDocPreview(maintId) {
+  const currentBld = state.buildings.find(b => b.id === state.activeBuildingId);
+  if (!currentBld || !currentBld.maintenances) return;
+  const m = currentBld.maintenances.find(item => item.id === maintId);
+  if (!m) return;
+  openCustomDocPreview(`Comprovante: ${m.description}`, m.doc, `Manutenção Predial - ${formatDateDisplay(m.date)} (${formatCurrency(m.cost)})`);
+}
+
+function openUnitMaintDocPreview(maintId) {
+  const prop = state.properties.find(p => p.id === state.activePropertyDetailsId);
+  if (!prop || !prop.maintenances) return;
+  const m = prop.maintenances.find(item => item.id === maintId);
+  if (!m) return;
+  openCustomDocPreview(`Comprovante: ${m.description}`, m.doc, `Reparo em ${prop.title} - ${formatDateDisplay(m.date)} (${formatCurrency(m.cost)})`);
+}
 
 function openDocPreview(type) {
   const propId = state.activePropertyDetailsId;
@@ -4128,50 +4361,138 @@ function openDocPreview(type) {
   if (!prop) return;
 
   const isContract = type === 'contrato';
-  const title = isContract ? 'Contrato de Locação' : 'Comprovante de Renda';
+  const title = isContract ? `Contrato de Locação - ${prop.title}` : `Comprovante de Renda - ${prop.tenantName || prop.title}`;
   const docPath = isContract ? prop.contractDoc : prop.incomeProofDoc;
-  const docRef = isContract ? prop.contractNumber : prop.incomeProof;
+  const docRef = isContract ? (prop.contractNumber ? `Contrato Nº ${prop.contractNumber}` : '') : (prop.incomeProof || '');
 
   openCustomDocPreview(title, docPath, docRef, prop.tenantName);
 }
 
+let currentPreviewObject = null;
+
 function openCustomDocPreview(title, docPath, docRef = '', tenant = '') {
-  document.getElementById('docPreviewTitle').textContent = title;
+  document.getElementById('docPreviewTitle').textContent = title || 'Visualizador de Documento';
   document.getElementById('docPreviewSub').textContent = docRef || 'Documento cadastrado';
 
   const container = document.getElementById('docViewerContent');
+  const footerMeta = document.getElementById('docViewerFooterMeta');
+  const downloadBtn = document.getElementById('docPreviewDownloadBtn');
+  const printBtn = document.getElementById('docPreviewPrintBtn');
+  const newTabBtn = document.getElementById('docPreviewNewTabBtn');
 
-  if (docPath) {
+  const parsed = parseAttachment(docPath);
+  currentPreviewObject = parsed;
+
+  if (parsed && parsed.isData) {
+    if (footerMeta) {
+      footerMeta.innerHTML = `<span><strong>Arquivo:</strong> ${escapeHtml(parsed.name)} &bull; <strong>Tamanho:</strong> ${formatFileSize(parsed.size)} &bull; <strong>Tipo:</strong> ${escapeHtml(parsed.type)}</span>`;
+    }
+
+    if (downloadBtn) {
+      downloadBtn.style.display = 'inline-flex';
+      downloadBtn.onclick = () => {
+        downloadDataUrl(parsed.dataUrl, parsed.name);
+      };
+    }
+
+    if (printBtn) {
+      printBtn.style.display = 'inline-flex';
+      printBtn.onclick = () => {
+        printAttachment(parsed);
+      };
+    }
+
+    if (newTabBtn) {
+      newTabBtn.style.display = 'inline-flex';
+      newTabBtn.onclick = () => {
+        openInNewTab(parsed);
+      };
+    }
+
+    if (parsed.type.includes('pdf')) {
+      container.innerHTML = `
+        <iframe src="${parsed.dataUrl}" class="doc-viewer-frame" id="activeDocViewerFrame" title="${escapeHtml(title)}"></iframe>
+      `;
+    } else if (parsed.type.startsWith('image/')) {
+      container.innerHTML = `
+        <div class="doc-viewer-image-container">
+          <img src="${parsed.dataUrl}" class="doc-viewer-image" alt="${escapeHtml(parsed.name)}" />
+        </div>
+      `;
+    } else {
+      container.innerHTML = `
+        <div class="doc-viewer-card">
+          <div class="doc-viewer-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          </div>
+          <div>
+            <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">${escapeHtml(parsed.name)}</h4>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px;">
+              Formato: ${escapeHtml(parsed.type)} (${formatFileSize(parsed.size)})
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="downloadDataUrl('${parsed.dataUrl}', '${escapeHtml(parsed.name)}')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Baixar Arquivo</span>
+          </button>
+        </div>
+      `;
+    }
+  } else if (parsed && parsed.isLegacyPath) {
+    if (footerMeta) footerMeta.textContent = 'Caminho local salvo no cadastro';
+    if (downloadBtn) downloadBtn.style.display = 'none';
+    if (printBtn) printBtn.style.display = 'none';
+    if (newTabBtn) newTabBtn.style.display = 'none';
+
     container.innerHTML = `
-      <div class="doc-viewer-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-      </div>
-      <div>
-        <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">${escapeHtml(title)}</h4>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); word-break: break-all; background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); margin-top: 8px;">
-          ${escapeHtml(docPath)}
-        </p>
-      </div>
-      <div style="display: flex; gap: 10px; margin-top: 10px;">
-        <button class="btn btn-primary btn-sm" onclick="window.open('file:///${encodeURI(docPath.replace(/\\/g, '/'))}', '_blank')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          <span>Abrir Arquivo</span>
-        </button>
+      <div class="doc-viewer-card">
+        <div class="doc-viewer-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="legacy-doc-warning">
+          <h4 style="font-size: 1rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Arquivo com Caminho Local (${escapeHtml(parsed.name)})
+          </h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px;">
+            Por segurança nativa do navegador, páginas web não podem abrir diretamente links do tipo <code>file:///</code> do seu disco rígido.
+          </p>
+          <div style="background: var(--bg-card); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-family: monospace; font-size: 0.82rem; color: var(--text-primary); word-break: break-all; margin-bottom: 14px;">
+            ${escapeHtml(parsed.path)}
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="navigator.clipboard.writeText('${escapeHtml(parsed.path).replace(/'/g, "\\'")}'); showToast('Caminho copiado para a área de transferência!', 'success');">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copiar Caminho</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="replaceLegacyWithUpload()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Substituir por Upload Real (PDF/Foto)</span>
+            </button>
+          </div>
+        </div>
       </div>
     `;
   } else {
+    if (footerMeta) footerMeta.textContent = '';
+    if (downloadBtn) downloadBtn.style.display = 'none';
+    if (printBtn) printBtn.style.display = 'none';
+    if (newTabBtn) newTabBtn.style.display = 'none';
+
     container.innerHTML = `
-      <div class="doc-viewer-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </div>
-      <div>
-        <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Arquivo não anexado diretamente</h4>
-        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px;">
-          Informação registrada: <strong>${escapeHtml(docRef || 'Sem descrição')}</strong>
-        </p>
-        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
-          Para vincular o PDF ou imagem local, clique em <em>"Editar Dados Cadastrais"</em> e informe o caminho ou nome do arquivo.
-        </p>
+      <div class="doc-viewer-card">
+        <div class="doc-viewer-icon" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div>
+          <h4 style="font-size: 1.05rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">Nenhum documento anexado</h4>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 6px;">
+            ${escapeHtml(docRef || 'Sem arquivo vinculado no cadastro.')}
+          </p>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">
+            Para anexar um contrato, comprovante ou nota fiscal em PDF ou imagem, edite o cadastro e clique em "Anexar Arquivo".
+          </p>
+        </div>
       </div>
     `;
   }
@@ -4180,7 +4501,86 @@ function openCustomDocPreview(title, docPath, docRef = '', tenant = '') {
 }
 
 function closeDocPreview() {
+  const container = document.getElementById('docViewerContent');
+  if (container) container.innerHTML = '';
   document.getElementById('docPreviewModal').style.display = 'none';
+  currentPreviewObject = null;
+}
+
+function replaceLegacyWithUpload() {
+  closeDocPreview();
+  if (document.getElementById('propertyModal').style.display !== 'flex') {
+    editPropertyFromDetails();
+  }
+  setTimeout(() => {
+    const fileInp = document.getElementById('propContractDocFileInput');
+    if (fileInp) fileInp.click();
+  }, 180);
+}
+
+function downloadDataUrl(dataUrl, filename) {
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = filename || 'documento';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast(`Download de "${filename}" iniciado!`, 'success');
+}
+
+function printAttachment(parsed) {
+  if (!parsed || !parsed.dataUrl) return;
+  if (parsed.type.includes('pdf')) {
+    const iframe = document.getElementById('activeDocViewerFrame');
+    if (iframe && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        return;
+      } catch (e) {}
+    }
+  }
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast('Permita popups para imprimir o documento.', 'warning');
+    return;
+  }
+  if (parsed.type.startsWith('image/')) {
+    win.document.write(`
+      <html>
+        <head><title>${escapeHtml(parsed.name)}</title><style>body{margin:0;display:flex;justify-content:center;align-items:center;height:100vh;}img{max-width:100%;max-height:100%;}</style></head>
+        <body><img src="${parsed.dataUrl}" onload="window.print();window.close();"/></body>
+      </html>
+    `);
+  } else {
+    win.document.write(`
+      <html>
+        <head><title>${escapeHtml(parsed.name)}</title></head>
+        <body style="margin:0;"><iframe src="${parsed.dataUrl}" style="width:100%;height:100vh;border:none;"></iframe></body>
+      </html>
+    `);
+    setTimeout(() => { win.print(); }, 800);
+  }
+  win.document.close();
+}
+
+function openInNewTab(parsed) {
+  if (!parsed || !parsed.dataUrl) return;
+  try {
+    const arr = parsed.dataUrl.split(',');
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+    const blob = new Blob([u8arr], { type: mime });
+    const blobUrl = URL.createObjectURL(blob);
+    window.open(blobUrl, '_blank');
+  } catch (e) {
+    window.open(parsed.dataUrl, '_blank');
+  }
 }
 
 /* ==========================================================
