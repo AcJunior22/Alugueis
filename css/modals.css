@@ -1,0 +1,556 @@
+/* ==========================================================
+   RentFlow - Estilos Internos de Modais, Manutenções e Recibo
+   ========================================================== */
+
+/* Abas Internas de Detalhes e Sub-abas de Prédio */
+.details-tabs-bar {
+  display: flex;
+  padding: 0 28px;
+  background-color: rgba(15, 23, 42, 0.4);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.tab-pill:hover {
+  color: var(--text-primary);
+}
+
+.tab-pill.active {
+  color: #a5b4fc;
+  border-bottom-color: var(--primary);
+}
+
+.details-body {
+  padding: 24px 28px;
+}
+
+/* Blocos da Ficha Cadastral */
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.details-block {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
+.details-block-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #a5b4fc;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.details-data-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.85rem;
+  padding: 5px 0;
+}
+
+.d-label {
+  color: var(--text-muted);
+}
+
+.d-val {
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+/* Caixas e Visualizador de Documentos */
+.doc-item-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+}
+
+.doc-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.doc-viewer-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  text-align: center;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.doc-viewer-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  background-color: var(--primary-light);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Painéis e Listas de Manutenção (Imóvel e Prédio) */
+.maint-summary-card {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(16, 185, 129, 0.1));
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: var(--radius-lg);
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.maint-summary-label {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.maint-summary-val {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-top: 2px;
+}
+
+.maint-summary-sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.new-maint-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+  animation: slideDown 0.25s ease;
+}
+
+.panel-heading {
+  font-size: 0.925rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 14px;
+}
+
+.maint-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.maint-item-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color var(--transition-fast);
+}
+
+.maint-item-card:hover {
+  border-color: var(--border-color);
+}
+
+.maint-item-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.maint-date-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: var(--bg-card);
+  padding: 4px 8px;
+  border-radius: 4px;
+  color: var(--text-muted);
+}
+
+.maint-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.maint-meta {
+  font-size: 0.775rem;
+  color: var(--text-muted);
+}
+
+.maint-item-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.maint-cost-val {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #f87171;
+}
+
+/* Recibo de Aluguel e Folha de Impressão */
+.receipt-dialog {
+  max-width: 700px;
+}
+
+.receipt-paper {
+  background-color: #ffffff;
+  color: #1e293b;
+  padding: 36px 40px;
+  margin: 20px 28px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.receipt-paper-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.receipt-brand strong {
+  display: block;
+  font-size: 1.15rem;
+  color: #0f172a;
+  letter-spacing: 0.02em;
+}
+
+.receipt-code {
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.receipt-amount-box {
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-align: right;
+}
+
+.amount-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.amount-val {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.receipt-body-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.receipt-body-text strong {
+  color: #0f172a;
+}
+
+.receipt-address-box {
+  background-color: #f8fafc;
+  border-left: 3px solid #6366f1;
+  padding: 10px 14px;
+  margin: 12px 0 18px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.receipt-breakdown-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 0.875rem;
+}
+
+.receipt-breakdown-table th {
+  background-color: #f1f5f9;
+  color: #475569;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.receipt-breakdown-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.receipt-reference {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.receipt-paper-footer {
+  margin-top: 36px;
+  border-top: 1px dashed #cbd5e1;
+  padding-top: 24px;
+}
+
+.receipt-signatures {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.signature-line {
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+}
+
+.sig-name {
+  font-weight: 700;
+  color: #0f172a;
+  border-bottom: 1px solid #475569;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+.sig-title {
+  font-size: 0.725rem;
+  color: #64748b;
+}
+
+.receipt-date-location {
+  font-size: 0.85rem;
+  color: #475569;
+  font-style: italic;
+}
+
+/* Regras de Impressão do Recibo */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #receiptModal,
+  #receiptModal * {
+    visibility: visible;
+  }
+  #receiptModal {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: transparent;
+    padding: 0;
+  }
+  .modal-dialog {
+    border: none;
+    box-shadow: none;
+    max-width: 100%;
+  }
+  .modal-header,
+  .modal-footer,
+  .modal-close,
+  .receipt-unpaid-warning {
+    display: none !important;
+  }
+  .receipt-paper {
+    margin: 0;
+    box-shadow: none;
+    padding: 20px;
+  }
+}
+
+/* Visualizador de Documentos sempre acima de outros modais */
+#docPreviewModal {
+  z-index: 120;
+}
+
+.doc-preview-img {
+  max-width: 100%;
+  max-height: 55vh;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  object-fit: contain;
+}
+
+.doc-preview-frame {
+  width: 100%;
+  height: 55vh;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+}
+
+/* Histórico de Inquilinos */
+.history-item-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.history-item-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.history-item-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Aviso de recibo não quitado */
+.receipt-unpaid-warning {
+  margin: 16px 28px 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  color: #fde68a;
+  font-size: 0.825rem;
+}
+
+/* Ajuste de Cobrança */
+.pe-summary-banner,
+.pe-totals-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.pe-totals-footer {
+  margin-top: 8px;
+  margin-bottom: 0;
+}
+
+.pe-label {
+  display: block;
+  font-size: 0.725rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.pe-total-val {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+.pe-remaining-val {
+  font-size: 1.15rem;
+  color: #fbbf24;
+}
+
+/* Configurações & Backup */
+.settings-section {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.settings-help-text {
+  font-size: 0.825rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.settings-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.danger-zone {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+}
+
+.danger-zone strong {
+  display: block;
+  font-size: 0.875rem;
+  color: #fca5a5;
+}
+
+.danger-zone p {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* Responsividade dos Detalhes */
+@media (max-width: 960px) {
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+  .danger-zone {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

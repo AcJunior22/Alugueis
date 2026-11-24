@@ -8,10 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/modals.css">
 </head>
 <body>
   <div class="app-layout">
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="sidebar">
       <div class="brand">
@@ -28,7 +34,7 @@
       </div>
 
       <nav class="nav-menu">
-        <button class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+        <button type="button" class="nav-item active" data-tab="dashboard" id="nav-dashboard">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="7" height="9" x="3" y="3" rx="1"/>
             <rect width="7" height="5" x="14" y="3" rx="1"/>
@@ -38,7 +44,7 @@
           <span>Visão Geral</span>
         </button>
 
-        <button class="nav-item" data-tab="properties" id="nav-properties">
+        <button type="button" class="nav-item" data-tab="properties" id="nav-properties">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/>
             <path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
@@ -52,7 +58,7 @@
           <span class="nav-badge" id="badge-total-properties">0</span>
         </button>
 
-        <button class="nav-item" data-tab="buildings" id="nav-buildings">
+        <button type="button" class="nav-item" data-tab="buildings" id="nav-buildings">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect width="16" height="20" x="4" y="2" rx="2" ry="2"/>
             <path d="M9 22v-4h6v4"/>
@@ -70,7 +76,7 @@
           <span class="nav-badge" id="badge-total-buildings">0</span>
         </button>
 
-        <button class="nav-item" data-tab="payments" id="nav-payments">
+        <button type="button" class="nav-item" data-tab="payments" id="nav-payments">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/>
             <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/>
@@ -83,11 +89,14 @@
 
       <div class="sidebar-footer">
         <div class="user-profile">
-          <div class="avatar">AP</div>
+          <div class="avatar" id="sidebarUserAvatar">AN</div>
           <div class="user-info">
-            <span class="user-name">Antonio</span>
-            <span class="user-role">Proprietário</span>
+            <span class="user-name" id="sidebarUserName">Antonio</span>
+            <span class="user-role" id="sidebarUserRole">Proprietário</span>
           </div>
+          <button type="button" class="sidebar-settings-btn" id="openSettingsBtn" data-action="open-settings" title="Configurações, Pix e Backup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
         </div>
       </div>
     </aside>
@@ -97,7 +106,7 @@
       <!-- Top Header Bar -->
       <header class="top-header">
         <div class="header-left">
-          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir Menu">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir Menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
             </svg>
@@ -105,19 +114,19 @@
           <div class="current-period">
             <span class="period-label">Competência de Referência:</span>
             <div class="period-selector">
-              <button class="period-nav-btn" id="prevMonthBtn" title="Mês anterior">◀</button>
-              <span class="period-value" id="currentMonthLabel">Setembro / 2026</span>
-              <button class="period-nav-btn" id="nextMonthBtn" title="Próximo mês">▶</button>
+              <button type="button" class="period-nav-btn" id="prevMonthBtn" title="Mês anterior" aria-label="Mês anterior">◀</button>
+              <span class="period-value" id="currentMonthLabel">—</span>
+              <button type="button" class="period-nav-btn" id="nextMonthBtn" title="Próximo mês" aria-label="Próximo mês">▶</button>
             </div>
           </div>
         </div>
 
         <div class="header-actions">
-          <button class="btn btn-secondary btn-sm" id="resetDataBtn" title="Restaurar dados de demonstração">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Restaurar Demo</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="headerSettingsBtn" data-action="open-settings" title="Configurações do locador, Pix e backup de dados">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Configurações & Backup</span>
           </button>
-          <button class="btn btn-primary" id="openAddPropertyBtn">
+          <button type="button" class="btn btn-primary" id="openAddPropertyBtn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
             <span>Novo Imóvel</span>
           </button>
@@ -131,7 +140,7 @@
           <div class="welcome-banner">
             <div class="welcome-content">
               <h1 class="welcome-title">Painel de Controle Financeiro</h1>
-              <p class="welcome-desc">Acompanhe seus rendimentos imobiliários, taxas de ocupação e vencimentos do mês.</p>
+              <p class="welcome-desc">Acompanhe seus rendimentos imobiliários, taxas de ocupação, lucro líquido e vencimentos do mês.</p>
             </div>
             <div class="quick-status-pill" id="quickStatusPill">
               <span class="pill-dot"></span>
@@ -185,6 +194,19 @@
 
             <div class="kpi-card">
               <div class="kpi-header">
+                <span class="kpi-label">Resultado Líquido</span>
+                <div class="kpi-icon icon-teal">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpi-net-profit">R$ 0,00</div>
+              <div class="kpi-footer">
+                <span class="kpi-subtext" id="kpi-net-subtext">Manutenções do mês: R$ 0,00</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-header">
                 <span class="kpi-label">Taxa de Ocupação</span>
                 <div class="kpi-icon icon-purple">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
@@ -197,7 +219,7 @@
             </div>
           </div>
 
-          <!-- Alert Section for Overdue/Upcoming -->
+          <!-- Alert Section for Overdue -->
           <div class="alert-box" id="overdueAlertBox" style="display: none;">
             <div class="alert-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -206,7 +228,18 @@
               <h4 class="alert-heading" id="alertHeading">Atenção para pagamentos atrasados</h4>
               <p class="alert-message" id="alertMessage">Existem aluguéis com pagamento pendente após o vencimento.</p>
             </div>
-            <button class="btn btn-secondary btn-sm" id="btnGoToPayments">Ver Cobranças</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnGoToPayments">Ver Cobranças</button>
+          </div>
+
+          <!-- Alert Section for Contracts Expiring / Readjustment -->
+          <div class="alert-box alert-warning" id="contractAlertBox" style="display: none;">
+            <div class="alert-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="alert-details">
+              <h4 class="alert-heading" id="contractAlertHeading">Contratos com vencimento ou reajuste próximo</h4>
+              <div class="contract-alert-items" id="contractAlertList"></div>
+            </div>
           </div>
 
           <!-- Dashboard Charts & Recent Activity Split -->
@@ -215,16 +248,16 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Composição do Rendimento Mensal</h3>
-                  <p class="card-subtitle">Distribuição entre recebidos, pendentes e potencial vago</p>
+                  <p class="card-subtitle">Distribuição entre recebidos, pendentes, em atraso e potencial vago</p>
                 </div>
-                <span class="badge badge-info" id="chartPeriodBadge">Setembro</span>
+                <span class="badge badge-info" id="chartPeriodBadge">—</span>
               </div>
               <div class="chart-content">
                 <div class="visual-distribution">
                   <div class="dist-bar-wrapper">
                     <div class="dist-bar-segment segment-received" id="barSegmentReceived" style="width: 0%" title="Recebido"></div>
-                    <div class="dist-bar-segment segment-pending" id="barSegmentPending" style="width: 0%" title="Pendente"></div>
-                    <div class="dist-bar-segment segment-overdue" id="barSegmentOverdue" style="width: 0%" title="Atrasado"></div>
+                    <div class="dist-bar-segment segment-pending" id="barSegmentPending" style="width: 0%" title="Pendente no prazo"></div>
+                    <div class="dist-bar-segment segment-overdue" id="barSegmentOverdue" style="width: 0%" title="Em atraso"></div>
                     <div class="dist-bar-segment segment-vacant" id="barSegmentVacant" style="width: 0%" title="Vago / Sem Contrato"></div>
                   </div>
                 </div>
@@ -232,22 +265,22 @@
                   <div class="legend-item">
                     <span class="legend-bullet bullet-received"></span>
                     <span class="legend-name">Recebido:</span>
-                    <strong class="legend-val" id="legendValReceived">R$ 0</strong>
+                    <strong class="legend-val" id="legendValReceived">R$ 0,00</strong>
                   </div>
                   <div class="legend-item">
                     <span class="legend-bullet bullet-pending"></span>
                     <span class="legend-name">Pendente no prazo:</span>
-                    <strong class="legend-val" id="legendValPending">R$ 0</strong>
+                    <strong class="legend-val" id="legendValPending">R$ 0,00</strong>
                   </div>
                   <div class="legend-item">
                     <span class="legend-bullet bullet-overdue"></span>
                     <span class="legend-name">Em Atraso:</span>
-                    <strong class="legend-val text-red" id="legendValOverdue">R$ 0</strong>
+                    <strong class="legend-val text-red" id="legendValOverdue">R$ 0,00</strong>
                   </div>
                   <div class="legend-item">
                     <span class="legend-bullet bullet-vacant"></span>
                     <span class="legend-name">Potencial Vago:</span>
-                    <strong class="legend-val" id="legendValVacant">R$ 0</strong>
+                    <strong class="legend-val" id="legendValVacant">R$ 0,00</strong>
                   </div>
                 </div>
               </div>
@@ -258,13 +291,30 @@
               <div class="card-header">
                 <div>
                   <h3 class="card-title">Vencimentos do Mês</h3>
-                  <p class="card-subtitle">Status em tempo real de cada imóvel</p>
+                  <p class="card-subtitle">Clique em um imóvel para abrir ficha e documentos</p>
                 </div>
-                <button class="text-link" id="linkViewAllPayments">Ver todos</button>
+                <button type="button" class="text-link" id="linkViewAllPayments">Ver todos</button>
               </div>
               <div class="quick-list" id="dashboardQuickList">
                 <!-- Dynamically injected -->
               </div>
+            </div>
+          </div>
+
+          <!-- 6-Month Evolution Chart -->
+          <div class="card evolution-card" style="margin-top: 24px;">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Evolução Financeira (Últimos 6 Meses)</h3>
+                <p class="card-subtitle">Comparativo entre receita recebida e manutenções pagas pelo proprietário</p>
+              </div>
+              <div class="evolution-legend">
+                <span class="evo-leg-item"><span class="legend-bullet bullet-received"></span> Recebido</span>
+                <span class="evo-leg-item"><span class="legend-bullet bullet-overdue"></span> Manutenções</span>
+              </div>
+            </div>
+            <div class="evolution-chart" id="evolutionChartContainer">
+              <!-- Dynamically injected -->
             </div>
           </div>
         </section>
@@ -280,18 +330,18 @@
             <div class="filter-group">
               <label class="filter-label">Modo:</label>
               <div class="segmented-control" id="propertyViewModeToggle">
-                <button class="seg-btn active" id="btnViewModeFlat" onclick="setPropertiesViewMode('flat')">Grade Geral</button>
-                <button class="seg-btn" id="btnViewModeGrouped" onclick="setPropertiesViewMode('grouped')">Agrupado por Prédio</button>
+                <button type="button" class="seg-btn active" id="btnViewModeFlat">Grade Geral</button>
+                <button type="button" class="seg-btn" id="btnViewModeGrouped">Agrupado por Prédio</button>
               </div>
             </div>
 
             <div class="filter-group">
               <label class="filter-label">Filtrar por:</label>
               <div class="segmented-control" id="propertyStatusFilter">
-                <button class="seg-btn active" data-filter="all">Todos (<span id="count-prop-all">0</span>)</button>
-                <button class="seg-btn" data-filter="alugado">Alugados (<span id="count-prop-rented">0</span>)</button>
-                <button class="seg-btn" data-filter="disponivel">Disponíveis (<span id="count-prop-available">0</span>)</button>
-                <button class="seg-btn" data-filter="manutencao">Manutenção (<span id="count-prop-maintenance">0</span>)</button>
+                <button type="button" class="seg-btn active" data-filter="all">Todos (<span id="count-prop-all">0</span>)</button>
+                <button type="button" class="seg-btn" data-filter="alugado">Alugados (<span id="count-prop-rented">0</span>)</button>
+                <button type="button" class="seg-btn" data-filter="disponivel">Disponíveis (<span id="count-prop-available">0</span>)</button>
+                <button type="button" class="seg-btn" data-filter="manutencao">Manutenção (<span id="count-prop-maintenance">0</span>)</button>
               </div>
             </div>
           </div>
@@ -311,12 +361,20 @@
             </div>
 
             <div class="filter-group">
-              <label class="filter-label">Status do Pagamento:</label>
+              <label for="paymentBuildingFilter" class="filter-label">Prédio:</label>
+              <select id="paymentBuildingFilter" class="toolbar-select">
+                <option value="all">Todos os imóveis</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label class="filter-label">Status:</label>
               <div class="segmented-control" id="paymentStatusFilter">
-                <button class="seg-btn active" data-filter="all">Todos</button>
-                <button class="seg-btn" data-filter="pago">Pagos</button>
-                <button class="seg-btn" data-filter="pendente">Pendentes</button>
-                <button class="seg-btn" data-filter="atrasado">Atrasados</button>
+                <button type="button" class="seg-btn active" data-filter="all">Todos</button>
+                <button type="button" class="seg-btn" data-filter="pago">Pagos</button>
+                <button type="button" class="seg-btn" data-filter="pendente">Pendentes</button>
+                <button type="button" class="seg-btn" data-filter="parcial">Parciais</button>
+                <button type="button" class="seg-btn" data-filter="atrasado">Atrasados</button>
               </div>
             </div>
           </div>
@@ -354,21 +412,21 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/></svg>
                 <span>Prédio / Agrupamento:</span>
               </label>
-              <select id="buildingSelect" class="building-select" onchange="handleBuildingSelectChange(this.value)">
+              <select id="buildingSelect" class="building-select">
                 <!-- Dynamically populated -->
               </select>
             </div>
 
             <div class="building-toolbar-actions">
-              <button class="btn btn-secondary btn-sm" id="btnQuickUnitsModal" onclick="openQuickUnitsModal()" title="Criar andares e quartos em lote">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnQuickUnitsModal" title="Criar andares e quartos em lote">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
                 <span>Gerar Quartos em Lote</span>
               </button>
-              <button class="btn btn-secondary btn-sm" id="btnEditCurrentBuilding" onclick="editCurrentBuilding()" title="Editar dados do prédio">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnEditCurrentBuilding" title="Editar dados do prédio">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 <span>Editar Prédio</span>
               </button>
-              <button class="btn btn-primary btn-sm" id="btnOpenNewBuildingModal" onclick="openBuildingModal()">
+              <button type="button" class="btn btn-primary btn-sm" id="btnOpenNewBuildingModal">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
                 <span>Novo Prédio</span>
               </button>
@@ -415,11 +473,11 @@
 
             <!-- Sub Tabs inside Building -->
             <div class="details-tabs-bar" style="margin-top: 16px;">
-              <button class="tab-pill active" id="bldTabFloorsBtn" onclick="switchBuildingSubTab('floors')">
+              <button type="button" class="tab-pill active" id="bldTabFloorsBtn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
                 <span>Andares & Quartos (<span id="bldCountUnitsBadge">0</span>)</span>
               </button>
-              <button class="tab-pill" id="bldTabMaintBtn" onclick="switchBuildingSubTab('maint')">
+              <button type="button" class="tab-pill" id="bldTabMaintBtn">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                 <span>Manutenções do Próprio Prédio (<span id="bldCountMaintBadge">0</span>)</span>
               </button>
@@ -428,12 +486,7 @@
 
           <!-- SUB-VIEW 1: ANDARES & QUARTOS -->
           <div id="bldSubViewFloors" class="bld-subview">
-            <div class="floors-container" id="buildingFloorsContainer">
-              <!-- Dynamically generated floor groups:
-                   1º Andar: Quarto 1, 2, 3, 4
-                   2º Andar: Quarto 1, 2, 3, 4
-              -->
-            </div>
+            <div class="floors-container" id="buildingFloorsContainer"></div>
           </div>
 
           <!-- SUB-VIEW 2: MANUTENÇÕES DO PRÓPRIO PRÉDIO -->
@@ -445,16 +498,16 @@
                   <div class="maint-summary-val" id="bldMaintTotalCost">R$ 0,00</div>
                   <span class="maint-summary-sub">Caixa d'água, portões, pintura de fachada, telhados, interfonia e áreas comuns</span>
                 </div>
-                <button class="btn btn-primary btn-sm" onclick="toggleNewBuildingMaintForm()">
+                <button type="button" class="btn btn-primary btn-sm" id="btnToggleNewBldMaint">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                  <span>+ Registrar Manutenção do Prédio</span>
+                  <span>Registrar Manutenção do Prédio</span>
                 </button>
               </div>
 
               <!-- Formulário de Nova Manutenção Predial -->
               <div class="new-maint-panel" id="newBuildingMaintPanel" style="display: none;">
                 <h5 class="panel-heading">Registrar Nova Manutenção no Edifício</h5>
-                <form id="newBuildingMaintForm" onsubmit="handleNewBuildingMaintenance(event)">
+                <form id="newBuildingMaintForm">
                   <div class="form-row">
                     <div class="form-group flex-1">
                       <label for="bldMaintDate">Data da Manutenção *</label>
@@ -468,7 +521,7 @@
                   <div class="form-row">
                     <div class="form-group flex-1">
                       <label for="bldMaintCost">Custo do Serviço (R$) *</label>
-                      <input type="number" id="bldMaintCost" step="10" min="0" placeholder="450" required>
+                      <input type="number" id="bldMaintCost" step="0.01" min="0" placeholder="450,00" required>
                     </div>
                     <div class="form-group flex-1">
                       <label for="bldMaintResponsible">Responsável pelo Custo</label>
@@ -489,8 +542,14 @@
                   </div>
                   <div class="form-row">
                     <div class="form-group flex-2">
-                      <label for="bldMaintDoc">Comprovante / Nota Fiscal / Orçamento (Opcional)</label>
-                      <input type="text" id="bldMaintDoc" placeholder="Ex: C:\recibos\recibo_caixa_dagua.pdf">
+                      <label for="bldMaintDoc">Comprovante / Nota Fiscal (PDF/Imagem ou URL)</label>
+                      <div class="file-attach-row">
+                        <input type="text" id="bldMaintDoc" placeholder="Anexe um arquivo ou cole um link">
+                        <label class="btn btn-secondary btn-sm file-upload-btn" for="bldMaintDocFileInput">Anexar</label>
+                        <input type="file" id="bldMaintDocFileInput" accept=".pdf,image/*" hidden>
+                        <button type="button" class="btn btn-secondary btn-sm" id="bldMaintDocClearBtn" style="display: none;" title="Remover anexo">×</button>
+                      </div>
+                      <span class="file-attached-pill" id="bldMaintDocStatus" style="display: none;"></span>
                     </div>
                     <div class="form-group flex-1" style="justify-content: flex-end;">
                       <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção Predial</button>
@@ -500,9 +559,7 @@
               </div>
 
               <!-- Lista de Manutenções do Prédio -->
-              <div class="maint-list-container" id="buildingMaintListContainer">
-                <!-- Injetado dinamicamente -->
-              </div>
+              <div class="maint-list-container" id="buildingMaintListContainer"></div>
             </div>
           </div>
         </section>
@@ -512,17 +569,17 @@
 
   <!-- ==================== MODAL: ADD / EDIT PROPERTY ==================== -->
   <div class="modal-overlay" id="propertyModal" style="display: none;">
-    <div class="modal-dialog modal-dialog-lg">
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="propertyModalTitle">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="propertyModalTitle">Cadastrar / Editar Imóvel</h3>
-          <p class="modal-subtitle">Preencha todos os dados cadastrais do imóvel, morador, contrato e UC</p>
+          <p class="modal-subtitle">Preencha os dados cadastrais do imóvel, morador, contrato e UC</p>
         </div>
-        <button class="modal-close" id="closePropertyModalBtn">&times;</button>
+        <button type="button" class="modal-close" id="closePropertyModalBtn" aria-label="Fechar">&times;</button>
       </div>
       <form id="propertyForm" class="modal-form">
         <input type="hidden" id="propertyId">
-        
+
         <!-- SECTION 1: IMÓVEL & CUSTOS -->
         <div class="form-section-title">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -549,9 +606,8 @@
         <div class="form-row">
           <div class="form-group flex-2">
             <label for="propBuildingId">Prédio / Agrupamento (Opcional)</label>
-            <select id="propBuildingId" onchange="handlePropBuildingSelect(this.value)">
+            <select id="propBuildingId">
               <option value="">Nenhum (Imóvel Avulso)</option>
-              <!-- Populated dynamically -->
             </select>
           </div>
           <div class="form-group flex-1">
@@ -578,15 +634,15 @@
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="propRentValue">Valor do Aluguel (R$) *</label>
-            <input type="number" id="propRentValue" step="50" min="0" placeholder="2500" required>
+            <input type="number" id="propRentValue" step="0.01" min="0" placeholder="2500,00" required>
           </div>
           <div class="form-group flex-1">
             <label for="propCondoValue">Condomínio (R$)</label>
-            <input type="number" id="propCondoValue" step="10" min="0" placeholder="600">
+            <input type="number" id="propCondoValue" step="0.01" min="0" placeholder="600,00">
           </div>
           <div class="form-group flex-1">
             <label for="propIptuValue">IPTU Mensal (R$)</label>
-            <input type="number" id="propIptuValue" step="10" min="0" placeholder="180">
+            <input type="number" id="propIptuValue" step="0.01" min="0" placeholder="180,00">
           </div>
           <div class="form-group flex-1">
             <label for="propDueDay">Dia de Vencimento *</label>
@@ -657,8 +713,14 @@
               <input type="text" id="propContractNumber" placeholder="Ex: CTR-2026/04">
             </div>
             <div class="form-group flex-1">
-              <label for="propContractDoc">Arquivo do Contrato (PDF / Imagem ou Caminho)</label>
-              <input type="text" id="propContractDoc" placeholder="Ex: C:\documentos\contrato_marcos.pdf">
+              <label for="propContractDoc">Arquivo do Contrato (PDF / Imagem / Link)</label>
+              <div class="file-attach-row">
+                <input type="text" id="propContractDoc" placeholder="Anexe um arquivo ou informe link">
+                <label class="btn btn-secondary btn-sm file-upload-btn" for="propContractFileInput">Anexar</label>
+                <input type="file" id="propContractFileInput" accept=".pdf,image/*" hidden>
+                <button type="button" class="btn btn-secondary btn-sm" id="propContractDocClearBtn" style="display: none;" title="Remover anexo">×</button>
+              </div>
+              <span class="file-attached-pill" id="propContractDocStatus" style="display: none;"></span>
             </div>
           </div>
 
@@ -668,24 +730,30 @@
               <input type="text" id="propIncomeProof" placeholder="Ex: Holerite 3x o valor (Aprovado)">
             </div>
             <div class="form-group flex-1">
-              <label for="propIncomeProofDoc">Arquivo do Comprovante (PDF / Imagem ou Caminho)</label>
-              <input type="text" id="propIncomeProofDoc" placeholder="Ex: C:\documentos\holerite_marcos.pdf">
+              <label for="propIncomeProofDoc">Arquivo do Comprovante (PDF / Imagem / Link)</label>
+              <div class="file-attach-row">
+                <input type="text" id="propIncomeProofDoc" placeholder="Anexe um arquivo ou informe link">
+                <label class="btn btn-secondary btn-sm file-upload-btn" for="propIncomeProofFileInput">Anexar</label>
+                <input type="file" id="propIncomeProofFileInput" accept=".pdf,image/*" hidden>
+                <button type="button" class="btn btn-secondary btn-sm" id="propIncomeProofDocClearBtn" style="display: none;" title="Remover anexo">×</button>
+              </div>
+              <span class="file-attached-pill" id="propIncomeProofDocStatus" style="display: none;"></span>
             </div>
           </div>
 
           <!-- SECTION 3: FIADOR -->
           <div class="form-section-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            <span>3. Identificação do Fiador (Se houver)</span>
+            <span>3. Identificação do Fiador / Garantia (Se houver)</span>
           </div>
 
           <div class="form-row">
             <div class="form-group flex-2">
-              <label for="propGuarantorName">Nome do Fiador</label>
-              <input type="text" id="propGuarantorName" placeholder="Ex: Roberto Silva">
+              <label for="propGuarantorName">Nome do Fiador / Tipo de Garantia</label>
+              <input type="text" id="propGuarantorName" placeholder="Ex: Roberto Silva ou Caução (2 meses)">
             </div>
             <div class="form-group flex-1">
-              <label for="propGuarantorCpf">CPF / RG do Fiador</label>
+              <label for="propGuarantorCpf">CPF / Documento / Valor</label>
               <input type="text" id="propGuarantorCpf" placeholder="Ex: 987.654.321-11">
             </div>
             <div class="form-group flex-1">
@@ -705,7 +773,7 @@
 
   <!-- ==================== MODAL: DETAILS & MAINTENANCE (FICHA COMPLETA) ==================== -->
   <div class="modal-overlay" id="propertyDetailsModal" style="display: none;">
-    <div class="modal-dialog modal-dialog-lg">
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="detailsModalTitle">
       <div class="modal-header">
         <div>
           <div class="modal-badge-wrapper">
@@ -714,24 +782,27 @@
           </div>
           <p class="modal-subtitle" id="detailsModalAddress">Endereço do imóvel</p>
         </div>
-        <button class="modal-close" id="closeDetailsModalBtn">&times;</button>
+        <button type="button" class="modal-close" id="closeDetailsModalBtn" aria-label="Fechar">&times;</button>
       </div>
 
       <div class="details-tabs-bar">
-        <button class="tab-pill active" id="pillTabFicha" onclick="switchDetailsTab('ficha')">
+        <button type="button" class="tab-pill active" id="pillTabFicha">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          <span>Ficha do Morador & Documentos</span>
+          <span>Ficha & Documentos</span>
         </button>
-        <button class="tab-pill" id="pillTabMaint" onclick="switchDetailsTab('maint')">
+        <button type="button" class="tab-pill" id="pillTabMaint">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-          <span>Histórico de Manutenções (<span id="detailsMaintCount">0</span>)</span>
+          <span>Manutenções (<span id="detailsMaintCount">0</span>)</span>
+        </button>
+        <button type="button" class="tab-pill" id="pillTabHistory">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Histórico de Inquilinos (<span id="detailsHistoryCount">0</span>)</span>
         </button>
       </div>
 
       <!-- TAB 1: FICHA COMPLETA -->
       <div class="details-body" id="detailsTabFichaContent">
         <div class="details-grid">
-          <!-- Bloco Imóvel & UC -->
           <div class="details-block">
             <h4 class="details-block-title">Unidade & Valores</h4>
             <div class="details-data-row">
@@ -756,7 +827,6 @@
             </div>
           </div>
 
-          <!-- Bloco Morador -->
           <div class="details-block">
             <h4 class="details-block-title">Dados do Morador</h4>
             <div class="details-data-row">
@@ -781,11 +851,10 @@
             </div>
           </div>
 
-          <!-- Bloco Fiador -->
           <div class="details-block">
             <h4 class="details-block-title">Fiador / Garantia</h4>
             <div class="details-data-row">
-              <span class="d-label">Nome do Fiador:</span>
+              <span class="d-label">Nome / Garantia:</span>
               <span class="d-val" id="dGuarantorName">—</span>
             </div>
             <div class="details-data-row">
@@ -798,7 +867,6 @@
             </div>
           </div>
 
-          <!-- Bloco Documentos (com botões de abrir/visualizar) -->
           <div class="details-block">
             <h4 class="details-block-title">Documentos Cadastrados</h4>
             <div class="doc-item-box">
@@ -806,9 +874,9 @@
                 <strong>Contrato de Locação</strong>
                 <p class="doc-sub" id="dContractRef">Ref: —</p>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btnViewContractDoc" onclick="openDocPreview('contrato')">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnViewContractDoc">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Ver PDF / Arquivo</span>
+                <span>Visualizar</span>
               </button>
             </div>
 
@@ -817,9 +885,9 @@
                 <strong>Comprovante de Renda</strong>
                 <p class="doc-sub" id="dIncomeProofRef">Ref: —</p>
               </div>
-              <button class="btn btn-secondary btn-sm" id="btnViewIncomeDoc" onclick="openDocPreview('comprovante')">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnViewIncomeDoc">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                <span>Ver PDF / Imagem</span>
+                <span>Visualizar</span>
               </button>
             </div>
           </div>
@@ -828,22 +896,21 @@
 
       <!-- TAB 2: MANUTENÇÕES -->
       <div class="details-body" id="detailsTabMaintContent" style="display: none;">
-        <!-- Resumo Financeiro de Manutenção -->
         <div class="maint-summary-card">
           <div>
             <span class="maint-summary-label">Total Acumulado em Manutenções</span>
             <div class="maint-summary-val" id="dMaintTotalCost">R$ 0,00</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="toggleNewMaintForm()">
+          <button type="button" class="btn btn-primary btn-sm" id="btnToggleNewMaint">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-            <span>+ Registrar Reparo</span>
+            <span>Registrar Reparo</span>
           </button>
         </div>
 
-        <!-- Formulário de Nova Manutenção (Colapsável) -->
+        <!-- Formulário de Nova Manutenção -->
         <div class="new-maint-panel" id="newMaintPanel" style="display: none;">
           <h5 class="panel-heading">Registrar Nova Manutenção no Imóvel</h5>
-          <form id="newMaintForm" onsubmit="handleNewMaintenance(event)">
+          <form id="newMaintForm">
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="maintDate">Data da Manutenção *</label>
@@ -857,7 +924,7 @@
             <div class="form-row">
               <div class="form-group flex-1">
                 <label for="maintCost">Custo do Serviço (R$) *</label>
-                <input type="number" id="maintCost" step="10" min="0" placeholder="250" required>
+                <input type="number" id="maintCost" step="0.01" min="0" placeholder="250,00" required>
               </div>
               <div class="form-group flex-1">
                 <label for="maintResponsible">Responsável pelo Custo</label>
@@ -878,8 +945,14 @@
             </div>
             <div class="form-row">
               <div class="form-group flex-2">
-                <label for="maintDoc">Comprovante / Nota / Foto (Opcional)</label>
-                <input type="text" id="maintDoc" placeholder="Ex: C:\recibos\nota_encanador.pdf">
+                <label for="maintDoc">Comprovante / Nota / Foto (PDF/Imagem ou URL)</label>
+                <div class="file-attach-row">
+                  <input type="text" id="maintDoc" placeholder="Anexe um arquivo ou cole um link">
+                  <label class="btn btn-secondary btn-sm file-upload-btn" for="maintDocFileInput">Anexar</label>
+                  <input type="file" id="maintDocFileInput" accept=".pdf,image/*" hidden>
+                  <button type="button" class="btn btn-secondary btn-sm" id="maintDocClearBtn" style="display: none;" title="Remover anexo">×</button>
+                </div>
+                <span class="file-attached-pill" id="maintDocStatus" style="display: none;"></span>
               </div>
               <div class="form-group flex-1" style="justify-content: flex-end;">
                 <button type="submit" class="btn btn-success" style="width: 100%;">Salvar Manutenção</button>
@@ -888,59 +961,63 @@
           </form>
         </div>
 
-        <!-- Tabela / Lista de Manutenções -->
-        <div class="maint-list-container" id="maintListContainer">
-          <!-- Injetado dinamicamente -->
-        </div>
+        <div class="maint-list-container" id="maintListContainer"></div>
+      </div>
+
+      <!-- TAB 3: HISTÓRICO DE INQUILINOS -->
+      <div class="details-body" id="detailsTabHistoryContent" style="display: none;">
+        <div class="maint-list-container" id="tenantHistoryListContainer"></div>
       </div>
 
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="editPropertyFromDetails()">
+        <button type="button" class="btn btn-secondary" id="btnEditPropertyFromDetails">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
           <span>Editar Dados Cadastrais</span>
         </button>
-        <button class="btn btn-secondary" id="btnCloseDetailsBottom" onclick="closeDetailsModal()">Fechar</button>
+        <button type="button" class="btn btn-secondary" id="btnCloseDetailsBottom">Fechar</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: DOCUMENT PREVIEW ==================== -->
   <div class="modal-overlay" id="docPreviewModal" style="display: none;">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="docPreviewTitle">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="docPreviewTitle">Visualizador de Documento</h3>
           <p class="modal-subtitle" id="docPreviewSub">Arquivo vinculado ao cadastro</p>
         </div>
-        <button class="modal-close" onclick="closeDocPreview()">&times;</button>
+        <button type="button" class="modal-close" id="closeDocPreviewTopBtn" aria-label="Fechar">&times;</button>
       </div>
       <div class="modal-form">
-        <div class="doc-viewer-card" id="docViewerContent">
-          <!-- Document display or direct link -->
-        </div>
+        <div class="doc-viewer-card" id="docViewerContent"></div>
       </div>
       <div class="modal-footer">
-        <button class="btn btn-secondary" onclick="closeDocPreview()">Fechar</button>
+        <button type="button" class="btn btn-secondary" id="closeDocPreviewBottomBtn">Fechar</button>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL: RECEIPT (RECIBO DE QUITAÇÃO) ==================== -->
   <div class="modal-overlay" id="receiptModal" style="display: none;">
-    <div class="modal-dialog receipt-dialog">
+    <div class="modal-dialog receipt-dialog" role="dialog" aria-modal="true" aria-labelledby="receiptModalHeading">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Recibo de Aluguel</h3>
+          <h3 class="modal-title" id="receiptModalHeading">Recibo de Aluguel</h3>
           <p class="modal-subtitle">Pronto para imprimir ou salvar como comprovante</p>
         </div>
-        <button class="modal-close" id="closeReceiptModalBtn">&times;</button>
+        <button type="button" class="modal-close" id="closeReceiptModalBtn" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="receipt-unpaid-warning" id="receiptStatusWarning" style="display: none;">
+        ⚠ Atenção: esta cobrança ainda não está marcada como <strong>Quitada</strong>. Confirme o pagamento na tabela antes de entregar a quitação definitiva ao inquilino.
       </div>
 
       <div class="receipt-paper" id="receiptPaper">
         <div class="receipt-paper-header">
           <div class="receipt-brand">
             <strong>RECIBO DE PAGAMENTO DE ALUGUEL</strong>
-            <span class="receipt-code" id="receiptNumber">Nº REC-2026-0901</span>
+            <span class="receipt-code" id="receiptNumber">Nº REC-0000</span>
           </div>
           <div class="receipt-amount-box">
             <span class="amount-label">VALOR TOTAL</span>
@@ -950,15 +1027,15 @@
 
         <div class="receipt-body-text">
           <p>
-            Recebi(emos) de <strong id="receiptTenantName">Nome do Inquilino</strong>, 
-            inscrito(a) no CPF sob o nº <strong id="receiptTenantCpf">000.000.000-00</strong>, 
-            a quantia de <strong id="receiptAmountWords">valor por extenso</strong>, 
+            Recebi(emos) de <strong id="receiptTenantName">Nome do Inquilino</strong>,
+            inscrito(a) no CPF sob o nº <strong id="receiptTenantCpf">000.000.000-00</strong>,
+            a quantia de <strong id="receiptAmountWords">valor por extenso</strong>,
             referente ao aluguel e encargos do imóvel situado em:
           </p>
           <div class="receipt-address-box" id="receiptAddress">
-            Rua Exemplo, 123 - São Paulo - SP
+            Endereço do imóvel
           </div>
-          
+
           <table class="receipt-breakdown-table">
             <thead>
               <tr>
@@ -966,14 +1043,12 @@
                 <th class="text-right">Valor (R$)</th>
               </tr>
             </thead>
-            <tbody id="receiptBreakdownBody">
-              <!-- Itemized breakdown -->
-            </tbody>
+            <tbody id="receiptBreakdownBody"></tbody>
           </table>
 
           <p class="receipt-reference">
-            Competência de Referência: <strong id="receiptPeriod">Setembro de 2026</strong> | 
-            Vencimento: <span id="receiptDueDate">10/09/2026</span> | 
+            Competência de Referência: <strong id="receiptPeriod">—</strong> |
+            Vencimento: <span id="receiptDueDate">—</span> |
             UC nº: <span id="receiptUcNumber">—</span>
           </p>
         </div>
@@ -981,22 +1056,22 @@
         <div class="receipt-paper-footer">
           <div class="receipt-signatures">
             <div class="signature-line">
-              <span class="sig-name">Antonio (Locador)</span>
-              <span class="sig-title">Assinatura do Proprietário</span>
+              <span class="sig-name" id="receiptLandlordSig">Antonio (Locador)</span>
+              <span class="sig-title" id="receiptLandlordDoc">Assinatura do Proprietário</span>
             </div>
             <div class="receipt-date-location" id="receiptDateLocation">
-              São Paulo, 10 de Setembro de 2026
+              São Paulo, —
             </div>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button class="btn btn-secondary" id="btnCopyReceiptText">
+        <button type="button" class="btn btn-secondary" id="btnCopyReceiptText">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
           <span>Copiar Texto</span>
         </button>
-        <button class="btn btn-primary" id="btnPrintReceipt">
+        <button type="button" class="btn btn-primary" id="btnPrintReceipt">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
           <span>Imprimir Recibo</span>
         </button>
@@ -1004,19 +1079,177 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: PAYMENT EDIT / ADJUSTMENT ==================== -->
+  <div class="modal-overlay" id="paymentEditModal" style="display: none;">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentEditTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="paymentEditTitle">Ajustar Cobrança do Mês</h3>
+          <p class="modal-subtitle" id="pePropSubtitle">Ajuste multa, taxa extra, desconto ou pagamento parcial</p>
+        </div>
+        <button type="button" class="modal-close" id="closePaymentEditTopBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="paymentEditForm" class="modal-form">
+        <input type="hidden" id="pePropertyId">
+
+        <div class="pe-summary-banner">
+          <div>
+            <span class="pe-label">Imóvel / Competência</span>
+            <strong id="pePropTitle">—</strong> <span class="badge badge-info" id="pePeriodLabel">—</span>
+          </div>
+          <div style="text-align: right;">
+            <span class="pe-label">Base (Aluguel + Cond. + IPTU)</span>
+            <strong id="peBaseTotalText">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="peExtraAmount">Acréscimo (+) ou Desconto (-) (R$)</label>
+            <input type="number" id="peExtraAmount" step="0.01" placeholder="Ex: 50 ou -100">
+          </div>
+          <div class="form-group flex-2">
+            <label for="peExtraNote">Motivo do Ajuste (Opcional)</label>
+            <input type="text" id="peExtraNote" placeholder="Ex: Multa atraso, taxa de água ou desconto pintura">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="peStatus">Status da Cobrança</label>
+            <select id="peStatus">
+              <option value="pendente">Pendente</option>
+              <option value="parcial">Pago Parcialmente</option>
+              <option value="pago">Pago (Quitado)</option>
+              <option value="atrasado">Atrasado</option>
+            </select>
+          </div>
+          <div class="form-group flex-1">
+            <label for="pePaidAmount">Valor Já Recebido (R$)</label>
+            <input type="number" id="pePaidAmount" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="form-group flex-1">
+            <label for="pePaidAt">Data do Pagamento</label>
+            <input type="date" id="pePaidAt">
+          </div>
+        </div>
+
+        <div class="pe-totals-footer">
+          <div>
+            <span class="pe-label">Total Cobrado no Mês</span>
+            <strong class="pe-total-val" id="peComputedTotal">R$ 0,00</strong>
+          </div>
+          <div style="text-align: right;">
+            <span class="pe-label">Saldo em Aberto</span>
+            <strong class="pe-remaining-val" id="peRemainingVal">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" id="cancelPaymentEditBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Cobrança</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS & BACKUP ==================== -->
+  <div class="modal-overlay" id="settingsModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="settingsModalTitle">Configurações, Pix & Backup</h3>
+          <p class="modal-subtitle">Personalize seus dados de locador e proteja seu banco local com backups</p>
+        </div>
+        <button type="button" class="modal-close" id="closeSettingsTopBtn" aria-label="Fechar">&times;</button>
+      </div>
+
+      <form id="settingsForm" class="modal-form">
+        <div class="form-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Dados do Locador & Cobrança Pix</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label for="setLandlordName">Nome Completo / Razão Social *</label>
+            <input type="text" id="setLandlordName" placeholder="Ex: Antonio Pereira" required>
+          </div>
+          <div class="form-group flex-1">
+            <label for="setLandlordRole">Perfil / Título</label>
+            <input type="text" id="setLandlordRole" placeholder="Ex: Proprietário">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="setLandlordDoc">CPF ou CNPJ (para Recibos)</label>
+            <input type="text" id="setLandlordDoc" placeholder="Ex: 000.000.000-00">
+          </div>
+          <div class="form-group flex-1">
+            <label for="setCity">Cidade (para Recibos)</label>
+            <input type="text" id="setCity" placeholder="Ex: São Paulo">
+          </div>
+          <div class="form-group flex-1">
+            <label for="setPixKey">Chave Pix (incluída no WhatsApp)</label>
+            <input type="text" id="setPixKey" placeholder="CPF, e-mail, telefone ou chave aleatória">
+          </div>
+        </div>
+
+        <div class="modal-footer" style="padding: 12px 0 20px; border-top: none;">
+          <button type="submit" class="btn btn-primary">Salvar Configurações</button>
+        </div>
+
+        <div class="form-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Backup e Restauração (JSON)</span>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-help-text">
+            Seus cadastros ficam salvos localmente no navegador. Exporte um arquivo <strong>.json</strong> periodicamente para não perder seus dados ao trocar de computador ou limpar o navegador. (Anexos binários armazenados no navegador permanecem locais neste dispositivo.)
+          </p>
+          <div class="settings-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnExportBackup">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Exportar Backup (.json)</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTriggerImportBackup">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importar Backup (.json)</span>
+            </button>
+            <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <strong>Zona de Perigo — Restaurar Dados de Demonstração</strong>
+            <p>Apaga todos os prédios, imóveis, cobranças e arquivos salvos localmente e restaura os dados de exemplo.</p>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" id="resetDataBtn">Restaurar Demo</button>
+        </div>
+
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" id="cancelSettingsBtn">Fechar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: ADD / EDIT BUILDING ==================== -->
   <div class="modal-overlay" id="buildingModal" style="display: none;">
-    <div class="modal-dialog">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="buildingModalTitle">
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="buildingModalTitle">Cadastrar Prédio / Condomínio</h3>
           <p class="modal-subtitle">Defina o nome, endereço e dados do edifício</p>
         </div>
-        <button class="modal-close" onclick="closeBuildingModal()">&times;</button>
+        <button type="button" class="modal-close" id="closeBuildingModalTopBtn" aria-label="Fechar">&times;</button>
       </div>
-      <form id="buildingForm" class="modal-form" onsubmit="handleBuildingSubmit(event)">
+      <form id="buildingForm" class="modal-form">
         <input type="hidden" id="buildingId">
-        
+
         <div class="form-row">
           <div class="form-group flex-2">
             <label for="bldFormName">Nome do Prédio / Empreendimento *</label>
@@ -1043,10 +1276,10 @@
         </div>
 
         <div class="modal-footer" style="padding-left: 0; padding-right: 0;">
-          <button type="button" class="btn btn-secondary" id="btnDeleteBuilding" onclick="deleteCurrentBuilding()" style="display: none; color: #f87171; margin-right: auto;">
+          <button type="button" class="btn btn-secondary" id="btnDeleteBuilding" style="display: none; color: #f87171; margin-right: auto;">
             Excluir Prédio
           </button>
-          <button type="button" class="btn btn-secondary" onclick="closeBuildingModal()">Cancelar</button>
+          <button type="button" class="btn btn-secondary" id="cancelBuildingModalBtn">Cancelar</button>
           <button type="submit" class="btn btn-primary">Salvar Prédio</button>
         </div>
       </form>
@@ -1055,32 +1288,30 @@
 
   <!-- ==================== MODAL: QUICK UNITS GENERATOR ==================== -->
   <div class="modal-overlay" id="quickUnitsModal" style="display: none;">
-    <div class="modal-dialog">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="quickUnitsModalHeading">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Gerador Rápido de Quartos em Lote</h3>
+          <h3 class="modal-title" id="quickUnitsModalHeading">Gerador Rápido de Quartos em Lote</h3>
           <p class="modal-subtitle">Crie múltiplos quartos distribuídos por andares com 1 clique</p>
         </div>
-        <button class="modal-close" onclick="closeQuickUnitsModal()">&times;</button>
+        <button type="button" class="modal-close" id="closeQuickUnitsTopBtn" aria-label="Fechar">&times;</button>
       </div>
-      <form id="quickUnitsForm" class="modal-form" onsubmit="handleQuickUnitsGenerate(event)">
+      <form id="quickUnitsForm" class="modal-form">
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="quBuildingSelect">Prédio Destino *</label>
-            <select id="quBuildingSelect" required>
-              <!-- Dinâmico -->
-            </select>
+            <select id="quBuildingSelect" required></select>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="quNumFloors">Quantidade de Andares *</label>
-            <input type="number" id="quNumFloors" min="1" max="20" value="2" required oninput="updateQuickUnitsPreview()">
+            <input type="number" id="quNumFloors" min="1" max="20" value="2" required>
           </div>
           <div class="form-group flex-1">
             <label for="quUnitsPerFloor">Quartos por Andar *</label>
-            <input type="number" id="quUnitsPerFloor" min="1" max="20" value="4" required oninput="updateQuickUnitsPreview()">
+            <input type="number" id="quUnitsPerFloor" min="1" max="20" value="4" required>
           </div>
         </div>
 
@@ -1096,7 +1327,7 @@
           </div>
           <div class="form-group flex-1">
             <label for="quRentValue">Aluguel Base (R$) *</label>
-            <input type="number" id="quRentValue" step="50" min="0" value="750" required>
+            <input type="number" id="quRentValue" step="0.01" min="0" value="750" required>
           </div>
           <div class="form-group flex-1">
             <label for="quDueDay">Dia Vencimento *</label>
@@ -1104,7 +1335,7 @@
           </div>
         </div>
 
-        <div class="alert-box" style="margin-top: 12px; margin-bottom: 0;">
+        <div class="alert-box alert-info" style="margin-top: 12px; margin-bottom: 0;">
           <div class="alert-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           </div>
@@ -1114,8 +1345,8 @@
           </div>
         </div>
 
-        <div class="modal-footer" style="padding-left: 0; padding-right: 0;">
-          <button type="button" class="btn btn-secondary" onclick="closeQuickUnitsModal()">Cancelar</button>
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" id="cancelQuickUnitsBtn">Cancelar</button>
           <button type="submit" class="btn btn-primary">Gerar Quartos Agora</button>
         </div>
       </form>
@@ -1125,6 +1356,27 @@
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="app.js"></script>
+  <!-- Núcleo (Utilitários, Arquivos IndexedDB, Dados Demo e Estado) -->
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/files.js"></script>
+  <script src="js/core/seed.js"></script>
+  <script src="js/core/state.js"></script>
+
+  <!-- Abas Principais -->
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/properties.js"></script>
+  <script src="js/views/buildings.js"></script>
+  <script src="js/views/payments.js"></script>
+
+  <!-- Janelas (Modais) -->
+  <script src="js/modals/property-form.js"></script>
+  <script src="js/modals/property-details.js"></script>
+  <script src="js/modals/building-modals.js"></script>
+  <script src="js/modals/receipt.js"></script>
+  <script src="js/modals/payment-edit.js"></script>
+  <script src="js/modals/settings.js"></script>
+
+  <!-- Inicialização e Eventos Globais -->
+  <script src="js/main.js"></script>
 </body>
 </html>
