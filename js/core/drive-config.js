@@ -11,7 +11,7 @@
   const GDRIVE_CONFIG_STORAGE_KEY = 'rentflow_gdrive_config_v1';
 
   const driveConfig = {
-    googleClientId: '',
+    googleClientId: '887023432271-5295mv0a1ii3bl7tmsj9mppio7f0h766.apps.googleusercontent.com',
     folderName: 'RentFlow',
     dataFileName: 'rentflow-data.json',
     attachmentsFolderName: 'anexos'
