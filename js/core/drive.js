@@ -4,8 +4,9 @@
 (function (RF) {
   'use strict';
 
+  const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
   const SCOPES = [
-    'https://www.googleapis.com/auth/drive.file',
+    DRIVE_SCOPE,
     'https://www.googleapis.com/auth/userinfo.email',
     'https://www.googleapis.com/auth/userinfo.profile'
   ].join(' ');
@@ -139,12 +140,34 @@
     try {
       const data = await res.json();
       if (data && data.error && data.error.message) {
-        return data.error.message;
+        const msg = String(data.error.message);
+        if (msg.toLowerCase().includes('insufficient authentication scopes')) {
+          return 'Permissão insuficiente para o Google Drive. Na janela do Google, marque a caixinha de acesso ao Google Drive e confirme se o escopo ".../auth/drive.file" está adicionado no Google Cloud Console.';
+        }
+        return msg;
       }
     } catch (err) {
       // Ignora erro de parse
     }
     return `${fallbackMsg} (HTTP ${res.status})`;
+  }
+
+  function hasGrantedDriveScope(tokenResponse) {
+    if (!tokenResponse) return false;
+    try {
+      if (
+        window.google &&
+        window.google.accounts &&
+        window.google.accounts.oauth2 &&
+        typeof window.google.accounts.oauth2.hasGrantedAllScopes === 'function'
+      ) {
+        return window.google.accounts.oauth2.hasGrantedAllScopes(tokenResponse, DRIVE_SCOPE);
+      }
+    } catch (err) {
+      // Fallback para leitura manual da string de escopos
+    }
+    const granted = String(tokenResponse.scope || '').split(/\s+/).filter(Boolean);
+    return granted.includes(DRIVE_SCOPE);
   }
 
   function requestAccessToken(promptMode) {
@@ -172,6 +195,7 @@
         tokenClient = window.google.accounts.oauth2.initTokenClient({
           client_id: cfg.googleClientId,
           scope: SCOPES,
+          include_granted_scopes: true,
           callback: () => {}
         });
       }
@@ -180,6 +204,10 @@
         if (!tokenResponse || tokenResponse.error) {
           const errDesc = tokenResponse && (tokenResponse.error_description || tokenResponse.error);
           reject(new Error(errDesc || 'Autorização Google cancelada.'));
+          return;
+        }
+        if (!hasGrantedDriveScope(tokenResponse)) {
+          reject(new Error('Permissão do Google Drive não concedida. Ao entrar com sua conta Google, marque a caixinha que autoriza o acesso aos arquivos do aplicativo no Google Drive.'));
           return;
         }
         accessToken = tokenResponse.access_token;
@@ -529,25 +557,43 @@
 
   async function connect(options) {
     const opts = options || {};
-    const promptMode = opts.promptMode !== undefined ? opts.promptMode : (driveState.connected ? '' : 'select_account');
+    const wasAlreadyConnected = driveState.connected;
+    const promptMode = opts.promptMode !== undefined
+      ? opts.promptMode
+      : (wasAlreadyConnected ? 'consent' : 'select_account consent');
+
     await requestAccessToken(promptMode);
 
-    const wasAlreadyConnected = driveState.connected;
-    driveState.connected = true;
-    driveState.lastSyncError = '';
+    try {
+      await fetchUserInfo();
+      await ensureAppFolders();
 
-    await fetchUserInfo();
-    await ensureAppFolders();
+      driveState.connected = true;
+      driveState.lastSyncError = '';
 
-    if (wasAlreadyConnected && driveState.hasPendingChanges) {
-      // Reconexão após expiração de token: preserva alterações em memória e tenta enviar
+      if (wasAlreadyConnected && driveState.hasPendingChanges) {
+        // Reconexão após expiração de token: preserva alterações em memória e tenta enviar
+        notifyStatusChange();
+        return { reconnected: true, existed: Boolean(driveState.remoteFileId) };
+      }
+
+      const pullResult = await pullFromDrive();
       notifyStatusChange();
-      return { reconnected: true, existed: Boolean(driveState.remoteFileId) };
+      return { reconnected: false, existed: pullResult.existed };
+    } catch (err) {
+      if (!wasAlreadyConnected) {
+        accessToken = '';
+        tokenExpiresAt = 0;
+        driveState.connected = false;
+        driveState.user = null;
+        driveState.folderId = null;
+        driveState.attachmentsFolderId = null;
+        driveState.syncStatus = 'local';
+        driveState.lastSyncError = err.message || '';
+        notifyStatusChange();
+      }
+      throw err;
     }
-
-    const pullResult = await pullFromDrive();
-    notifyStatusChange();
-    return { reconnected: false, existed: pullResult.existed };
   }
 
   async function disconnect() {

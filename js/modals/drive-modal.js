@@ -184,7 +184,7 @@
 
     try {
       const result = await RF.drive.connect({
-        promptMode: isReconnect ? '' : 'select_account'
+        promptMode: isReconnect ? 'consent' : 'select_account consent'
       });
 
       if (result.reconnected) {
@@ -211,6 +211,7 @@
       RF.app.render();
       renderModal();
     } catch (err) {
+      renderModal();
       RF.utils.showToast(err.message || 'Não foi possível conectar ao Google Drive.', 'danger');
     } finally {
       if (btn) btn.disabled = false;
