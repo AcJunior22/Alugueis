@@ -250,16 +250,23 @@
     const modal = document.getElementById('docPreviewModal');
 
     if (docPath && RF.files.isFileRef(docPath)) {
-      container.innerHTML = '<p style="color: var(--text-secondary);">Carregando arquivo do armazenamento local...</p>';
+      const isDrive = RF.files.isDriveFileRef && RF.files.isDriveFileRef(docPath);
+      container.innerHTML = `<p style="color: var(--text-secondary);">${isDrive ? 'Carregando arquivo do Google Drive...' : 'Carregando arquivo do armazenamento local...'}</p>`;
       modal.style.display = 'flex';
 
       RF.files.getFile(docPath).then(record => {
         if (!record || !record.blob) {
-          container.innerHTML = `
-            <h4 style="color: var(--text-primary);">Arquivo não encontrado neste navegador</h4>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">
-              Anexos locais são armazenados no IndexedDB deste dispositivo e não são transferidos em backups JSON.
-            </p>`;
+          container.innerHTML = isDrive
+            ? `
+              <h4 style="color: var(--text-primary);">Arquivo não encontrado no Google Drive</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                O anexo não foi encontrado na pasta <code>RentFlow/anexos</code> do seu Google Drive ou foi removido.
+              </p>`
+            : `
+              <h4 style="color: var(--text-primary);">Arquivo não encontrado neste navegador</h4>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Anexos locais são armazenados no IndexedDB deste dispositivo e não são transferidos em backups JSON.
+              </p>`;
           return;
         }
 

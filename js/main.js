@@ -84,6 +84,28 @@
   }
 
   function resetToDemoData() {
+    if (RF.drive && RF.drive.isConnected()) {
+      if (!confirm('Deseja restaurar os dados de demonstração? Isso substituirá os dados salvos no seu Google Drive pelos exemplos iniciais.')) {
+        return;
+      }
+      const demoBuildings = RF.seed.getDefaultBuildings();
+      const demoProperties = RF.seed.getDefaultProperties();
+      const demoPayments = RF.seed.getDefaultPayments(demoProperties);
+      const demoSettings = RF.seed.getDefaultSettings();
+
+      RF.store.applyDriveData({
+        settings: demoSettings,
+        buildings: demoBuildings,
+        properties: demoProperties,
+        payments: demoPayments
+      });
+      RF.drive.pushToDrive(true).catch(() => {});
+      if (RF.modals.settings) RF.modals.settings.close();
+      render();
+      RF.utils.showToast('Dados de demonstração restaurados no Google Drive!', 'success');
+      return;
+    }
+
     if (confirm('Deseja restaurar os prédios, andares, imóveis e manutenções de exemplo? Seus dados serão redefinidos.')) {
       RF.store.clearAllStorage();
       RF.store.loadState();
@@ -95,6 +117,9 @@
 
   function closeModalById(modalId) {
     switch (modalId) {
+      case 'driveModal':
+        if (RF.modals.drive) RF.modals.drive.close();
+        break;
       case 'docPreviewModal':
         RF.modals.propertyDetails.closeDocPreview();
         break;
@@ -126,6 +151,7 @@
 
   function closeTopmostModal() {
     const priorityOrder = [
+      'driveModal',
       'docPreviewModal',
       'paymentEditModal',
       'receiptModal',
@@ -210,6 +236,9 @@
         case 'open-settings':
           RF.modals.settings.open();
           break;
+        case 'open-drive-modal':
+          if (RF.modals.drive) RF.modals.drive.open();
+          break;
         case 'copy-text': {
           const textToCopy = actionEl.dataset.copyText || '';
           if (textToCopy && navigator.clipboard) {
@@ -277,8 +306,6 @@
   }
 
   function init() {
-    RF.store.loadState();
-
     bindGlobalEvents();
     bindDelegatedActions();
 
@@ -293,8 +320,14 @@
     RF.modals.receipt.bindEvents();
     RF.modals.paymentEdit.bindEvents();
     RF.modals.settings.bindEvents();
+    if (RF.modals.drive) RF.modals.drive.bindEvents();
 
-    render();
+    if (RF.modals.drive && RF.modals.drive.bootstrap) {
+      RF.modals.drive.bootstrap();
+    } else {
+      RF.store.loadState();
+      render();
+    }
   }
 
   RF.app = {

@@ -6,7 +6,9 @@ Sistema para controle financeiro e operacional de imóveis, prédios/andares, in
 
 Basta dar **2 cliques no arquivo `index.html`** na pasta do computador para abrir direto no navegador (Chrome, Edge, Firefox, etc.) — **não é necessário instalar programas nem rodar comandos no terminal**.
 
-> Seus cadastros ficam salvos localmente no navegador (`localStorage`) e os anexos de PDF/imagens ficam armazenados localmente no `IndexedDB`. Use **Configurações & Backup** para exportar ou importar cópias de segurança em `.json`.
+> **Modo Local ou Google Drive (Multi-dispositivo):**
+> * **Sem configurar servidor:** seus cadastros ficam salvos localmente no navegador (`localStorage`) e os anexos de PDF/imagens no `IndexedDB`. Use **Configurações & Backup** para exportar/importar `.json`.
+> * **Com Google Drive:** conecte sua conta Google seguindo o guia [GOOGLE_DRIVE_SETUP.md](GOOGLE_DRIVE_SETUP.md) para salvar seus dados (`RentFlow/rentflow-data.json`) e anexos (`RentFlow/anexos/`) direto no seu Google Drive com detecção de conflitos entre PCs e celular.
 
 ---
 
@@ -24,23 +26,27 @@ Basta dar **2 cliques no arquivo `index.html`** na pasta do computador para abri
 
 ```text
 Alugueis/
-├── index.html                  # Estrutura das telas, menu lateral e janelas (HTML)
+├── index.html                  # Estrutura das telas, modal Drive, menu lateral e modais (HTML)
 ├── README.md                   # Este guia rápido do projeto
+├── GOOGLE_DRIVE_SETUP.md       # Passo a passo para ativar sincronização com Google Drive
 │
 ├── css/                        # Estilos visuais (cores, fontes e layout)
 │   ├── base.css                # Paleta de cores, fontes, menu lateral e topo
 │   ├── components.css          # Botões, tabelas, busca, formulários e avisos (toasts)
 │   ├── views.css               # Visual das abas (Visão Geral, Imóveis e Prédios)
-│   └── modals.css              # Visual das janelas, manutenções, recibo e configurações
+│   ├── modals.css              # Visual das janelas, manutenções, recibo e configurações
+│   └── drive.css               # Visual do status e modal de sincronização Google Drive
 │
 └── js/                         # Lógica do sistema (organizada no objeto window.RentFlow)
     ├── main.js                 # Liga o sistema, troca de abas, modais globais e cliques
     │
     ├── core/                   # Base e regras centrais
+    │   ├── drive-config.js     # Client ID e nomes de pasta/arquivo no Google Drive
     │   ├── utils.js            # Datas locais, extenso PT-BR, máscaras, formatadores e listas
-    │   ├── files.js            # Armazenamento local de anexos (PDF/imagem) via IndexedDB
+    │   ├── drive.js            # Autenticação OAuth Google, API Drive v3 e detecção de conflitos
+    │   ├── files.js            # Anexos no Google Drive (gdrive://) e locais (IndexedDB)
     │   ├── seed.js             # Dados de exemplo do botão "Restaurar Demo"
-    │   └── state.js            # Salvamento no navegador, snapshots, lucro líquido e backups
+    │   └── state.js            # Estado global, regras de negócio e persistência local/Drive
     │
     ├── views/                  # Uma para cada aba do menu lateral
     │   ├── dashboard.js        # Aba "Visão Geral" (KPIs, alertas, composição e 6 meses)
@@ -54,7 +60,8 @@ Alugueis/
         ├── building-modals.js  # Janela "Novo Prédio" + "Gerador de Quartos em Lote"
         ├── receipt.js          # Janela de "Recibo de Aluguel" (impressão e copiar texto)
         ├── payment-edit.js     # Janela de ajuste de cobrança (multa, desconto e parcial)
-        └── settings.js         # Janela "Configurações, Pix & Backup JSON"
+        ├── settings.js         # Janela "Configurações, Pix & Backup JSON"
+        └── drive-modal.js      # Conexão Google Drive, resolução de conflitos e migração
 ```
 
 ---

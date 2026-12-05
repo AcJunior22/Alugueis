@@ -41,18 +41,34 @@
   }
 
   function saveBuildings() {
+    if (RF.drive && RF.drive.isConnected()) {
+      RF.drive.scheduleSave();
+      return;
+    }
     safeSave(STORAGE_KEY_BUILDINGS, state.buildings);
   }
 
   function saveProperties() {
+    if (RF.drive && RF.drive.isConnected()) {
+      RF.drive.scheduleSave();
+      return;
+    }
     safeSave(STORAGE_KEY_PROPERTIES, state.properties);
   }
 
   function savePayments() {
+    if (RF.drive && RF.drive.isConnected()) {
+      RF.drive.scheduleSave();
+      return;
+    }
     safeSave(STORAGE_KEY_PAYMENTS, state.payments);
   }
 
   function saveSettings() {
+    if (RF.drive && RF.drive.isConnected()) {
+      RF.drive.scheduleSave();
+      return;
+    }
     safeSave(STORAGE_KEY_SETTINGS, state.settings);
   }
 
@@ -524,6 +540,59 @@
     }
   }
 
+  function applyDriveData(payload) {
+    const data = payload || {};
+    state.settings = Object.assign({}, RF.seed.getDefaultSettings(), data.settings || {});
+    state.buildings = Array.isArray(data.buildings)
+      ? data.buildings.map(b => Object.assign({ maintenances: [] }, b))
+      : [];
+    state.properties = Array.isArray(data.properties)
+      ? data.properties.map(p => Object.assign({ maintenances: [], tenantHistory: [] }, p))
+      : [];
+    state.payments = (data.payments && typeof data.payments === 'object') ? data.payments : {};
+    state.activeBuildingId = state.buildings.length > 0 ? state.buildings[0].id : null;
+    state.activePropertyDetailsId = null;
+    ensureCurrentMonthPayments();
+  }
+
+  function resetMemoryState() {
+    state.settings = RF.seed.getDefaultSettings();
+    state.buildings = [];
+    state.properties = [];
+    state.payments = {};
+    state.activeBuildingId = null;
+    state.activePropertyDetailsId = null;
+  }
+
+  function hasLocalSavedData() {
+    return Boolean(
+      localStorage.getItem(STORAGE_KEY_BUILDINGS) ||
+      localStorage.getItem(STORAGE_KEY_PROPERTIES) ||
+      localStorage.getItem(STORAGE_KEY_PAYMENTS) ||
+      localStorage.getItem(STORAGE_KEY_SETTINGS)
+    );
+  }
+
+  function readLocalBackupPayload() {
+    if (!hasLocalSavedData()) return null;
+    try {
+      const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+      const rawBuildings = localStorage.getItem(STORAGE_KEY_BUILDINGS);
+      const rawProperties = localStorage.getItem(STORAGE_KEY_PROPERTIES);
+      const rawPayments = localStorage.getItem(STORAGE_KEY_PAYMENTS);
+
+      return {
+        settings: rawSettings ? Object.assign({}, RF.seed.getDefaultSettings(), JSON.parse(rawSettings)) : RF.seed.getDefaultSettings(),
+        buildings: rawBuildings ? JSON.parse(rawBuildings) : [],
+        properties: rawProperties ? JSON.parse(rawProperties).map(p => Object.assign({ maintenances: [], tenantHistory: [] }, p)) : [],
+        payments: rawPayments ? JSON.parse(rawPayments) : {}
+      };
+    } catch (err) {
+      console.error('Erro ao ler backup local:', err);
+      return null;
+    }
+  }
+
   RF.state = state;
   RF.store = {
     loadState,
@@ -532,6 +601,10 @@
     savePayments,
     saveSettings,
     clearAllStorage,
+    applyDriveData,
+    resetMemoryState,
+    hasLocalSavedData,
+    readLocalBackupPayload,
     ensureCurrentMonthPayments,
     getPeriodPayments,
     getCurrentPeriodPayments,

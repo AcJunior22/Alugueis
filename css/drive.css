@@ -1,0 +1,213 @@
+/* ==========================================================
+   RentFlow - Interface de Sincronização com Google Drive
+   ========================================================== */
+
+.drive-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.drive-status-pill:hover {
+  background-color: var(--bg-card-hover);
+  color: var(--text-primary);
+  border-color: var(--primary);
+}
+
+.drive-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.drive-status-pill.status-local .drive-dot {
+  background-color: var(--text-muted);
+}
+
+.drive-status-pill.status-synced {
+  border-color: var(--success-border);
+  background-color: var(--success-light);
+  color: #6ee7b7;
+}
+
+.drive-status-pill.status-synced .drive-dot {
+  background-color: var(--success);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+}
+
+.drive-status-pill.status-syncing {
+  border-color: rgba(14, 165, 233, 0.35);
+  background-color: var(--info-light);
+  color: #7dd3fc;
+}
+
+.drive-status-pill.status-syncing .drive-dot {
+  background-color: var(--info);
+  animation: drivePulse 1s infinite ease-in-out;
+}
+
+.drive-status-pill.status-conflict {
+  border-color: var(--warning-border);
+  background-color: var(--warning-light);
+  color: #fde68a;
+}
+
+.drive-status-pill.status-conflict .drive-dot {
+  background-color: var(--warning);
+}
+
+.drive-status-pill.status-error {
+  border-color: var(--danger-border);
+  background-color: var(--danger-light);
+  color: #fca5a5;
+}
+
+.drive-status-pill.status-error .drive-dot {
+  background-color: var(--danger);
+}
+
+@keyframes drivePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.drive-account-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.drive-account-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drive-account-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.drive-account-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.drive-account-email {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.drive-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.drive-panel-title {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.drive-meta-line {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.drive-conflict-banner {
+  background-color: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.drive-conflict-banner h4 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #fde68a;
+  margin-bottom: 4px;
+}
+
+.drive-conflict-banner p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.drive-warning-box {
+  background-color: var(--warning-light);
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  font-size: 0.82rem;
+  color: #fde68a;
+  line-height: 1.45;
+}
+
+.drive-config-details {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 8px;
+}
+
+.drive-config-details summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.drive-config-details[open] summary {
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .drive-status-pill {
+    padding: 6px 10px;
+    font-size: 0.75rem;
+  }
+}

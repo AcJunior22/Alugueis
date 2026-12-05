@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/views.css">
   <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/drive.css">
 </head>
 <body>
   <div class="app-layout">
@@ -122,6 +123,10 @@
         </div>
 
         <div class="header-actions">
+          <button type="button" class="drive-status-pill status-local" id="driveStatusBtn" data-action="open-drive-modal" title="Sincronização com Google Drive">
+            <span class="drive-dot" id="driveStatusDot"></span>
+            <span id="driveStatusText">Modo Local</span>
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" id="headerSettingsBtn" data-action="open-settings" title="Configurações do locador, Pix e backup de dados">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             <span>Configurações & Backup</span>
@@ -1353,11 +1358,120 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: GOOGLE DRIVE SYNC ==================== -->
+  <div class="modal-overlay" id="driveModal" style="display: none;">
+    <div class="modal-dialog modal-dialog-lg" role="dialog" aria-modal="true" aria-labelledby="driveModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="driveModalTitle">Sincronização com Google Drive</h3>
+          <p class="modal-subtitle">Guarde seus imóveis, cobranças e anexos direto no seu Google Drive</p>
+        </div>
+        <button type="button" class="modal-close" id="closeDriveModalTopBtn" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-form">
+        <div class="drive-warning-box" id="driveFileProtocolWarning" style="display: none;">
+          <strong>Aviso:</strong> você abriu o arquivo direto pelo disco (<code>file://</code>). Por segurança do Google, o login com Google Drive funciona somente quando o site é aberto via <strong>servidor local</strong> (<code>http://localhost</code>) ou publicado na internet (GitHub Pages / Vercel).
+        </div>
+
+        <!-- Seção Conectado -->
+        <div id="driveConnectedSection" style="display: none;">
+          <div class="drive-account-banner">
+            <div class="drive-account-meta">
+              <span class="drive-account-label">Conta Google Conectada</span>
+              <span class="drive-account-name" id="driveUserName">—</span>
+              <span class="drive-account-email" id="driveUserEmail">—</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <span class="badge badge-success" id="driveSyncStateBadge">Sincronizado</span>
+              <button type="button" class="btn btn-primary btn-sm" id="driveReconnectBtn" style="display: none;">Reconectar Google</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="driveDisconnectBtn" style="color: #fca5a5;">Desconectar</button>
+            </div>
+          </div>
+
+          <div class="drive-conflict-banner" id="driveConflictBanner" style="display: none;">
+            <h4>Conflito de Versões Detectado</h4>
+            <p>Outro computador ou celular salvou alterações no arquivo <code>rentflow-data.json</code> do seu Google Drive depois da última leitura. Escolha qual versão deve prevalecer:</p>
+            <div class="settings-actions-row">
+              <button type="button" class="btn btn-primary btn-sm" id="driveResolvePullBtn">Baixar Versão Mais Recente do Drive</button>
+              <button type="button" class="btn btn-danger btn-sm" id="driveResolvePushBtn">Manter Minha Versão (Sobrescrever Drive)</button>
+            </div>
+          </div>
+
+          <div class="drive-panel">
+            <div class="drive-panel-title">
+              <span>Arquivo na Pasta <code>RentFlow/</code></span>
+              <a class="text-link" id="driveOpenFolderLink" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Abrir Pasta no Drive</a>
+            </div>
+            <div class="drive-meta-line" id="driveLastSyncText">Ainda não sincronizado nesta sessão.</div>
+            <div class="settings-actions-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="drivePullBtn">Baixar do Drive Agora</button>
+              <button type="button" class="btn btn-primary btn-sm" id="drivePushBtn">Salvar Agora no Drive</button>
+            </div>
+          </div>
+
+          <div class="drive-panel" id="driveMigrateCard">
+            <div class="drive-panel-title"><span>Enviar Dados Locais para o Google Drive</span></div>
+            <p class="settings-help-text">
+              Você possui cadastros salvos localmente neste navegador. Você pode enviá-los (incluindo os anexos PDF/imagens) para o seu Google Drive.
+            </p>
+            <button type="button" class="btn btn-secondary btn-sm" id="driveMigrateLocalBtn">
+              Enviar Dados Locais para o Drive
+            </button>
+          </div>
+        </div>
+
+        <!-- Seção Desconectado -->
+        <div class="drive-panel" id="driveDisconnectedSection">
+          <div class="drive-panel-title"><span>Conectar sua Conta Google</span></div>
+          <p class="settings-help-text">
+            Seus cadastros e anexos ficam salvos exclusivamente na pasta <code>RentFlow/</code> do seu próprio Google Drive (o aplicativo usa permissão restrita e não acessa seus outros arquivos). Em computadores compartilhados, nada dos imóveis fica gravado no navegador após desconectar.
+          </p>
+          <button type="button" class="btn btn-primary" id="driveConnectBtn">
+            Entrar com Google Drive
+          </button>
+        </div>
+
+        <!-- Configuração do Google Client ID -->
+        <details class="drive-config-details" id="driveConfigDetails">
+          <summary>
+            <span>Configuração do Google OAuth (Client ID)</span>
+            <span class="badge badge-secondary" id="driveConfigSourceBadge">Não configurado</span>
+          </summary>
+          <p class="settings-help-text" id="driveConfigSourceInfo">
+            Cole o Client ID (Aplicativo da Web) criado no Google Cloud Console (veja o guia em <code>GOOGLE_DRIVE_SETUP.md</code>).
+          </p>
+          <form id="driveConfigForm">
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="cfgGoogleClientId">Google OAuth Client ID</label>
+                <input type="text" id="cfgGoogleClientId" placeholder="1234567890-xxxxx.apps.googleusercontent.com" required>
+              </div>
+            </div>
+            <div class="settings-actions-row">
+              <button type="submit" class="btn btn-primary btn-sm" id="cfgSaveDriveConfigBtn">Salvar Client ID</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="cfgClearDriveConfigBtn">Limpar Client ID Local</button>
+            </div>
+          </form>
+        </details>
+
+        <div class="modal-footer" style="padding-left: 0; padding-right: 0; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" id="closeDriveModalBottomBtn">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer"></div>
 
-  <!-- Núcleo (Utilitários, Arquivos IndexedDB, Dados Demo e Estado) -->
+  <!-- Google Identity Services (OAuth 2.0 no navegador) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <!-- Núcleo (Configuração Drive, Utilitários, Google Drive, Arquivos, Dados Demo e Estado) -->
+  <script src="js/core/drive-config.js"></script>
   <script src="js/core/utils.js"></script>
+  <script src="js/core/drive.js"></script>
   <script src="js/core/files.js"></script>
   <script src="js/core/seed.js"></script>
   <script src="js/core/state.js"></script>
@@ -1375,6 +1489,7 @@
   <script src="js/modals/receipt.js"></script>
   <script src="js/modals/payment-edit.js"></script>
   <script src="js/modals/settings.js"></script>
+  <script src="js/modals/drive-modal.js"></script>
 
   <!-- Inicialização e Eventos Globais -->
   <script src="js/main.js"></script>

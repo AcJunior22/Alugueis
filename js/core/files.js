@@ -1,5 +1,6 @@
 /**
- * RentFlow - Armazenamento Local de Anexos (PDFs e Imagens) via IndexedDB
+ * RentFlow - Armazenamento de Anexos (PDFs e Imagens)
+ * Suporta armazenamento local (IndexedDB: idb://) e no Google Drive (gdrive://)
  */
 (function (RF) {
   'use strict';
@@ -10,14 +11,42 @@
   const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
 
   let dbPromise = null;
+  const driveBlobCache = new Map();
+
+  function isLocalFileRef(val) {
+    return typeof val === 'string' && val.startsWith('idb://');
+  }
+
+  function isDriveFileRef(val) {
+    return typeof val === 'string' && val.startsWith('gdrive://');
+  }
 
   function isFileRef(val) {
-    return typeof val === 'string' && val.startsWith('idb://');
+    return isLocalFileRef(val) || isDriveFileRef(val);
+  }
+
+  function extractDriveFileInfo(ref) {
+    if (!isDriveFileRef(ref)) return { fileId: '', fileName: 'documento' };
+    const rest = ref.slice(9);
+    const slashIdx = rest.indexOf('/');
+    if (slashIdx === -1) {
+      return { fileId: rest, fileName: 'documento' };
+    }
+    return {
+      fileId: rest.slice(0, slashIdx),
+      fileName: rest.slice(slashIdx + 1) || 'documento'
+    };
   }
 
   function extractId(refOrId) {
     if (!refOrId) return '';
-    return isFileRef(refOrId) ? refOrId.slice(6) : String(refOrId);
+    if (isLocalFileRef(refOrId)) return refOrId.slice(6);
+    if (isDriveFileRef(refOrId)) return extractDriveFileInfo(refOrId).fileId;
+    return String(refOrId);
+  }
+
+  function clearDriveCache() {
+    driveBlobCache.clear();
   }
 
   function openDb() {
@@ -48,14 +77,7 @@
     return dbPromise;
   }
 
-  function saveFile(file) {
-    if (!file) {
-      return Promise.reject(new Error('Nenhum arquivo selecionado.'));
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      return Promise.reject(new Error('O arquivo excede o limite de 15 MB.'));
-    }
-
+  function saveLocalFile(file) {
     const id = RF.utils.generateId('file');
     const record = {
       id,
@@ -76,7 +98,7 @@
     }));
   }
 
-  function getFile(refOrId) {
+  function getLocalFile(refOrId) {
     const id = extractId(refOrId);
     if (!id) return Promise.resolve(null);
 
@@ -90,8 +112,63 @@
     }));
   }
 
+  function saveFile(file) {
+    if (!file) {
+      return Promise.reject(new Error('Nenhum arquivo selecionado.'));
+    }
+    if (file.size > MAX_FILE_BYTES) {
+      return Promise.reject(new Error('O arquivo excede o limite de 15 MB.'));
+    }
+
+    if (RF.drive && RF.drive.isConnected()) {
+      return RF.drive.uploadFile(file).then(ref => {
+        driveBlobCache.set(ref, {
+          name: file.name || 'documento',
+          type: file.type || 'application/octet-stream',
+          size: file.size || 0,
+          blob: file
+        });
+        return ref;
+      });
+    }
+
+    return saveLocalFile(file);
+  }
+
+  function getFile(refOrId) {
+    if (!refOrId) return Promise.resolve(null);
+
+    if (isDriveFileRef(refOrId)) {
+      if (driveBlobCache.has(refOrId)) {
+        return Promise.resolve(driveBlobCache.get(refOrId));
+      }
+      if (!RF.drive || !RF.drive.isConnected()) {
+        return Promise.reject(new Error('Conecte-se ao Google Drive para visualizar este anexo.'));
+      }
+      const info = extractDriveFileInfo(refOrId);
+      return RF.drive.downloadFile(info.fileId, info.fileName).then(record => {
+        if (record) {
+          driveBlobCache.set(refOrId, record);
+        }
+        return record;
+      });
+    }
+
+    return getLocalFile(refOrId);
+  }
+
   function deleteFile(refOrId) {
     if (!isFileRef(refOrId)) return Promise.resolve();
+
+    if (isDriveFileRef(refOrId)) {
+      driveBlobCache.delete(refOrId);
+      if (RF.drive && RF.drive.isConnected()) {
+        const info = extractDriveFileInfo(refOrId);
+        return RF.drive.deleteFile(info.fileId);
+      }
+      return Promise.resolve();
+    }
+
     const id = extractId(refOrId);
     if (!id) return Promise.resolve();
 
@@ -105,7 +182,36 @@
     })).catch(() => {});
   }
 
+  function migrateLocalFileToDrive(ref) {
+    if (!isLocalFileRef(ref)) return Promise.resolve(ref);
+    if (!RF.drive || !RF.drive.isConnected()) {
+      return Promise.reject(new Error('Google Drive não está conectado.'));
+    }
+
+    return getLocalFile(ref).then(record => {
+      if (!record || !record.blob) {
+        return ref;
+      }
+      const fileObj = typeof File === 'function'
+        ? new File([record.blob], record.name || 'documento', { type: record.type || 'application/octet-stream' })
+        : record.blob;
+      if (!fileObj.name) {
+        fileObj.name = record.name || 'documento';
+      }
+      return RF.drive.uploadFile(fileObj).then(driveRef => {
+        driveBlobCache.set(driveRef, {
+          name: record.name || 'documento',
+          type: record.type || 'application/octet-stream',
+          size: record.size || 0,
+          blob: record.blob
+        });
+        return driveRef;
+      });
+    });
+  }
+
   function clearAllFiles() {
+    clearDriveCache();
     return openDb().then((db) => new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
       const store = tx.objectStore(STORE_NAME);
@@ -119,10 +225,14 @@
   RF.files = {
     MAX_FILE_BYTES,
     isFileRef,
+    isLocalFileRef,
+    isDriveFileRef,
     extractId,
     saveFile,
     getFile,
     deleteFile,
+    migrateLocalFileToDrive,
+    clearDriveCache,
     clearAllFiles
   };
 })(window.RentFlow = window.RentFlow || {});
