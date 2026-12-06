@@ -183,9 +183,7 @@
     if (btn) btn.disabled = true;
 
     try {
-      const result = await RF.drive.connect({
-        promptMode: isReconnect ? 'consent' : 'select_account consent'
-      });
+      const result = await RF.drive.connect();
 
       if (result.reconnected) {
         if (RF.drive.getState().hasPendingChanges) {

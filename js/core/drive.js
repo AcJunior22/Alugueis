@@ -39,6 +39,7 @@
   let saveTimer = null;
   let pushQueue = Promise.resolve();
   let suppressSchedule = false;
+  let needsConsentPrompt = false;
 
   const statusListeners = new Set();
 
@@ -207,9 +208,11 @@
           return;
         }
         if (!hasGrantedDriveScope(tokenResponse)) {
-          reject(new Error('Permissão do Google Drive não concedida. Ao entrar com sua conta Google, marque a caixinha que autoriza o acesso aos arquivos do aplicativo no Google Drive.'));
+          needsConsentPrompt = true;
+          reject(new Error('Permissão do Google Drive não concedida. Clique novamente em Conectar e marque a caixinha que autoriza o acesso ao Google Drive.'));
           return;
         }
+        needsConsentPrompt = false;
         accessToken = tokenResponse.access_token;
         const expiresSec = Math.max(60, Number(tokenResponse.expires_in) || 3500);
         tokenExpiresAt = Date.now() + (expiresSec - 45) * 1000;
@@ -560,7 +563,7 @@
     const wasAlreadyConnected = driveState.connected;
     const promptMode = opts.promptMode !== undefined
       ? opts.promptMode
-      : (wasAlreadyConnected ? 'consent' : 'select_account consent');
+      : (needsConsentPrompt ? 'consent' : '');
 
     await requestAccessToken(promptMode);
 
